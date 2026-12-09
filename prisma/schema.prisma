@@ -1,0 +1,333 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  googleId     String?  @unique
+  passwordHash String?
+  displayName  String
+  avatar       String   @default("🦊")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  roomsHosted  GameRoom[]    @relation("HostedRooms")
+  roomPlayers  RoomPlayer[]
+  chatMessages ChatMessage[]
+  gameHistory  GameHistory[] @relation("WinnerUser")
+}
+
+model GuestSession {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  displayName String
+  avatar      String   @default("🦊")
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  roomPlayers RoomPlayer[]
+}
+
+model BoardMap {
+  id          String       @id
+  slug        String       @unique
+  name        String
+  description String
+  themeColor  String       @default("#6542C7")
+  difficulty  String       @default("Classic")
+  spaceCount  Int          @default(40)
+  isDefault   Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  spaces      BoardSpace[]
+  rooms       GameRoom[]
+}
+
+model BoardSpace {
+  id            String    @id @default(cuid())
+  mapId         String
+  index         Int
+  name          String
+  type          String
+  subtitle      String?
+  icon          String?
+  taxAmount     Int?
+  specialAction String?
+  specialAmount Int?
+
+  map      BoardMap  @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  property Property?
+
+  @@unique([mapId, index])
+  @@index([mapId])
+}
+
+model Property {
+  id              String     @id @default(cuid())
+  boardSpaceId    String     @unique
+  price           Int
+  baseRent        Int
+  rentWith1House  Int?
+  rentWith2Houses Int?
+  rentWith3Houses Int?
+  rentWith4Houses Int?
+  rentWithHotel   Int?
+  houseCost       Int        @default(0)
+  hotelCost       Int        @default(0)
+  mortgageValue   Int
+  colorGroup      String
+  countryCode     String?
+  countryName     String?
+
+  boardSpace       BoardSpace       @relation(fields: [boardSpaceId], references: [id], onDelete: Cascade)
+  playerProperties PlayerProperty[]
+}
+
+model DeckCard {
+  id               String  @id
+  deck             String // TREASURE | SURPRISE
+  title            String
+  description      String
+  effectType       String
+  amount           Int?
+  targetSpaceIndex Int?
+  perHouseCost     Int?
+  perHotelCost     Int?
+  isActive         Boolean @default(true)
+
+  @@index([deck])
+}
+
+model GameRoom {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  hostUserId   String?
+  hostPlayerId String
+  mapId        String   @default("classic-world")
+  status       String   @default("LOBBY") // LOBBY | IN_GAME | FINISHED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  hostUser     User?             @relation("HostedRooms", fields: [hostUserId], references: [id], onDelete: SetNull)
+  boardMap     BoardMap          @relation(fields: [mapId], references: [id])
+  settings     GameSettings?
+  gameState    GameState?
+  players      RoomPlayer[]
+  properties   PlayerProperty[]
+  transactions GameTransaction[]
+  chatMessages ChatMessage[]
+  trades       Trade[]
+  auctions     Auction[]
+  history      GameHistory?
+
+  @@index([code])
+  @@index([status])
+}
+
+model RoomPlayer {
+  id           String   @id @default(cuid())
+  roomId       String
+  userId       String?
+  guestId      String?
+  name         String
+  avatar       String
+  token        String
+  tokenColor   String
+  isBot        Boolean  @default(false)
+  isHost       Boolean  @default(false)
+  isConnected  Boolean  @default(true)
+  turnOrder    Int      @default(0)
+  cash         Int      @default(1500)
+  position     Int      @default(0)
+  inPrison     Boolean  @default(false)
+  prisonTurns  Int      @default(0)
+  releaseCards Int      @default(0)
+  isBankrupt   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  room             GameRoom          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guest            GuestSession?     @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  ownedProperties  PlayerProperty[]
+  sentTrades       Trade[]           @relation("TradeFromPlayer")
+  receivedTrades   Trade[]           @relation("TradeToPlayer")
+  auctionBids      AuctionBid[]
+  transactionsFrom GameTransaction[] @relation("TxFromPlayer")
+  transactionsTo   GameTransaction[] @relation("TxToPlayer")
+
+  @@index([roomId])
+  @@index([userId])
+  @@index([guestId])
+}
+
+model GameSettings {
+  id                String  @id @default(cuid())
+  roomId            String  @unique
+  maxPlayers        Int     @default(4)
+  isPrivate         Boolean @default(true)
+  allowBots         Boolean @default(false)
+  onlyLoggedIn      Boolean @default(false)
+  mapId             String  @default("classic-world")
+  doubleRentFullSet Boolean @default(true)
+  vacationCash      Boolean @default(true)
+  auctionEnabled    Boolean @default(true)
+  noRentInPrison    Boolean @default(false)
+  mortgageEnabled   Boolean @default(true)
+  evenBuild         Boolean @default(true)
+  startingCash      Int     @default(1500)
+  randomizeOrder    Boolean @default(true)
+
+  room GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model GameState {
+  id             String   @id @default(cuid())
+  roomId         String   @unique
+  phase          String   @default("WAITING_FOR_PLAYERS")
+  round          Int      @default(1)
+  currentTurnIdx Int      @default(0)
+  vacationPool   Int      @default(0)
+  version        Int      @default(1)
+  snapshotJson   Json
+  updatedAt      DateTime @updatedAt
+
+  room GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model PlayerProperty {
+  id          String   @id @default(cuid())
+  roomId      String
+  playerId    String
+  propertyId  String?
+  spaceIndex  Int
+  houses      Int      @default(0)
+  isMortgaged Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  room     GameRoom   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  player   RoomPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  property Property?  @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, spaceIndex])
+  @@index([roomId])
+  @@index([playerId])
+}
+
+model GameTransaction {
+  id           String   @id @default(cuid())
+  roomId       String
+  actionId     String?
+  fromPlayerId String?
+  toPlayerId   String?
+  amount       Int
+  type         String
+  description  String
+  createdAt    DateTime @default(now())
+
+  room       GameRoom    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  fromPlayer RoomPlayer? @relation("TxFromPlayer", fields: [fromPlayerId], references: [id], onDelete: SetNull)
+  toPlayer   RoomPlayer? @relation("TxToPlayer", fields: [toPlayerId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, actionId])
+  @@index([roomId])
+}
+
+model ChatMessage {
+  id           String   @id @default(cuid())
+  roomId       String
+  userId       String?
+  senderId     String?
+  senderName   String
+  senderAvatar String   @default("💬")
+  type         String   @default("PLAYER") // PLAYER | SYSTEM | TRADE | GAME
+  content      String
+  createdAt    DateTime @default(now())
+
+  room GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([roomId, createdAt])
+}
+
+model Trade {
+  id            String       @id @default(cuid())
+  roomId        String
+  fromPlayerId  String
+  toPlayerId    String
+  status        String       @default("PENDING")
+  fromConfirmed Boolean      @default(true)
+  toConfirmed   Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  room       GameRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  fromPlayer RoomPlayer   @relation("TradeFromPlayer", fields: [fromPlayerId], references: [id], onDelete: Cascade)
+  toPlayer   RoomPlayer   @relation("TradeToPlayer", fields: [toPlayerId], references: [id], onDelete: Cascade)
+  offers     TradeOffer[]
+
+  @@index([roomId])
+}
+
+model TradeOffer {
+  id              String @id @default(cuid())
+  tradeId         String
+  side            String // OFFER | REQUEST
+  cash            Int    @default(0)
+  propertyIndices Int[]
+
+  trade Trade @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@index([tradeId])
+}
+
+model Auction {
+  id              String       @id @default(cuid())
+  roomId          String
+  spaceIndex      Int
+  startingPrice   Int
+  highestBid      Int          @default(0)
+  highestBidderId String?
+  status          String       @default("ACTIVE")
+  endsAt          DateTime
+  createdAt       DateTime     @default(now())
+
+  room GameRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  bids AuctionBid[]
+
+  @@index([roomId])
+}
+
+model AuctionBid {
+  id        String   @id @default(cuid())
+  auctionId String
+  playerId  String
+  amount    Int
+  createdAt DateTime @default(now())
+
+  auction Auction    @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  player  RoomPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([auctionId])
+}
+
+model GameHistory {
+  id             String   @id @default(cuid())
+  roomId         String   @unique
+  winnerUserId   String?
+  winnerPlayerId String?
+  winnerName     String
+  mapId          String
+  durationSec    Int
+  rankingsJson   Json
+  finishedAt     DateTime @default(now())
+
+  room       GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  winnerUser User?    @relation("WinnerUser", fields: [winnerUserId], references: [id], onDelete: SetNull)
+}

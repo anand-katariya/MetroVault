@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #130F1D;
+    color: #FFFFFF;
+    min-height: 100%;
+  }
+}
+
+.mv-panel {
+  background: linear-gradient(145deg, rgba(48, 36, 72, 0.85), rgba(33, 26, 50, 0.96));
+  border: 1px solid rgba(139, 112, 232, 0.22);
+  box-shadow: 0 12px 32px rgba(7, 4, 15, 0.45);
+}
+
+.mv-card {
+  background: linear-gradient(160deg, #302448 0%, #241B38 100%);
+  border: 1px solid rgba(139, 112, 232, 0.22);
+}
+
+.mv-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mv-scrollbar::-webkit-scrollbar-track {
+  background: rgba(19, 15, 29, 0.5);
+  border-radius: 999px;
+}
+
+.mv-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(139, 112, 232, 0.35);
+  border-radius: 999px;
+}
+
+.mv-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 112, 232, 0.6);
+}
