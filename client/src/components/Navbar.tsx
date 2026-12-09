@@ -1,146 +1,140 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Globe, LogIn, LogOut, Sparkles, User as UserIcon } from 'lucide-react';
+import { Globe, LogIn, LogOut, Sparkles, User as UserIcon, Volume2, VolumeX } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
+import { useUiStore } from '../stores/uiStore';
+import { sound } from '../services/sound';
+import { MetroVaultLogo } from './Artwork';
+
+export { MetroVaultLogo };
 
 interface NavbarProps {
   onlinePlayers?: number;
   onOpenAuth?: () => void;
 }
 
-export function MetroVaultLogo({ size = 36 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
-    >
-      <defs>
-        <linearGradient id="mvGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8B70E8" />
-          <stop offset="100%" stopColor="#6542C7" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#mvGrad)" />
-      <rect
-        x="7"
-        y="7"
-        width="34"
-        height="34"
-        rx="8"
-        stroke="rgba(255,255,255,0.28)"
-        strokeWidth="2"
-      />
-      <path
-        d="M15 31V18L24 13L33 18V31L24 36L15 31Z"
-        fill="#130F1D"
-        stroke="#39C982"
-        strokeWidth="2"
-      />
-      <circle cx="24" cy="24" r="4" fill="#8B70E8" />
-    </svg>
-  );
-}
-
 export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
   const location = useLocation();
   const { user, logout } = useAuthStore();
+  const { soundEnabled, toggleSound } = useUiStore();
 
   const navLinkClass = (path: string) =>
-    `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+    `px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${
       location.pathname === path
-        ? 'bg-[#6542C7]/30 text-white border border-[#8B70E8]/40'
-        : 'text-[#AAA0BB] hover:text-white hover:bg-[#302448]/60'
+        ? 'bg-[#202B46] text-white shadow-sm'
+        : 'text-[#788095] hover:text-[#202B46] hover:bg-[#EDE8DA]/70'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#8B70E8]/20 bg-[#130F1D]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E6DFCE] bg-[#FFFFFF]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <MetroVaultLogo size={36} />
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <MetroVaultLogo size={40} />
             <div>
-              <span className="font-display text-lg font-bold tracking-tight text-white">
-                Metro<span className="text-[#8B70E8]">Vault</span>
+              <span className="font-display text-xl font-bold tracking-tight text-[#202B46]">
+                Metro<span className="text-[#39BFA5]">Vault</span>
               </span>
-              <span className="hidden sm:block text-[10px] uppercase tracking-widest text-[#AAA0BB]">
-                Global Property Empire
+              <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#788095]">
+                Tabletop Property Trading
               </span>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1.5">
             <Link to="/" className={navLinkClass('/')}>
               Home
             </Link>
             <Link to="/maps" className={navLinkClass('/maps')}>
               <span className="inline-flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-4 h-4" />
                 Browse Maps
               </span>
             </Link>
             <Link to="/lobby" className={navLinkClass('/lobby')}>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                Lobby
+                <Sparkles className="w-4 h-4" />
+                Play Lobby
               </span>
             </Link>
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {typeof onlinePlayers === 'number' && (
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#211A32] border border-[#39C982]/30 px-3 py-1 text-xs font-medium text-[#39C982]">
-              <span className="h-2 w-2 rounded-full bg-[#39C982] animate-pulse" />
+            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#39BFA5]/12 border border-[#39BFA5]/30 px-3 py-1 text-xs font-bold text-[#202B46]">
+              <span className="h-2 w-2 rounded-full bg-[#39BFA5] animate-pulse" />
               <span>{onlinePlayers} online</span>
             </div>
           )}
 
+          <button
+            type="button"
+            onClick={() => {
+              toggleSound();
+              sound.click();
+            }}
+            title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            className="btn btn-sm btn-ghost rounded-xl text-[#788095] hover:text-[#202B46] hover:bg-[#F8F5EC]"
+          >
+            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
+
           {user ? (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 rounded-xl bg-[#211A32] border border-[#8B70E8]/25 px-3 py-1.5 text-sm">
-                <span>{user.avatar}</span>
-                <span className="font-medium text-white max-w-[110px] truncate">
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-xl bg-[#F8F5EC] border border-[#E6DFCE] hover:border-[#39BFA5] px-3 py-1.5 text-sm transition-colors"
+              >
+                <span className="text-base">{user.avatar}</span>
+                <span className="font-bold text-[#202B46] max-w-[110px] truncate">
                   {user.displayName}
                 </span>
                 {user.isGuest && (
-                  <span className="rounded bg-[#302448] px-1.5 py-0.5 text-[10px] text-[#AAA0BB]">
+                  <span className="rounded-md bg-[#FFC857]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#202B46]">
                     Guest
                   </span>
                 )}
-              </div>
+              </Link>
               {user.isGuest && onOpenAuth && (
                 <button
                   onClick={onOpenAuth}
-                  className="btn btn-xs sm:btn-sm bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white"
+                  className="hidden sm:inline-flex btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
                 >
-                  Account
+                  Save Account
                 </button>
               )}
               <button
                 onClick={logout}
                 title="Sign out"
-                className="btn btn-ghost btn-sm text-[#AAA0BB] hover:text-white"
+                aria-label="Sign out"
+                className="btn btn-ghost btn-sm rounded-xl text-[#788095] hover:text-[#FF806B] hover:bg-[#FF806B]/10"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <button
-              onClick={onOpenAuth}
-              className="btn btn-sm bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white gap-1.5"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Sign In</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex btn btn-sm btn-ghost rounded-xl text-[#202B46] hover:bg-[#F8F5EC] font-semibold"
+              >
+                Log In
+              </Link>
+              <button
+                onClick={onOpenAuth}
+                className="btn btn-sm rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-1.5"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Play / Sign In</span>
+              </button>
+            </div>
           )}
 
           <Link
             to="/lobby"
-            className="md:hidden btn btn-sm btn-ghost text-[#AAA0BB]"
-            title="Play"
+            className="md:hidden btn btn-sm btn-ghost rounded-xl text-[#202B46]"
+            title="Play Lobby"
           >
             <UserIcon className="w-4 h-4" />
           </Link>

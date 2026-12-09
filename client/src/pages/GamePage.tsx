@@ -1,6 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageSquare, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  MessageSquare,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import {
   getBoardMap,
   RoomSummaryDTO,
@@ -8,10 +17,13 @@ import {
 } from '@metrovault/shared';
 import { api } from '../services/api';
 import { getSocket, newActionId } from '../services/socket';
+import { sound } from '../services/sound';
 import { useAuthStore } from '../stores/authStore';
 import { useRoomStore } from '../stores/roomStore';
 import { useGameStore } from '../stores/gameStore';
-import { MetroVaultLogo } from '../components/Navbar';
+import { useUiStore } from '../stores/uiStore';
+import { useBoardAnimation } from '../hooks/useBoardAnimation';
+import { MetroVaultLogo } from '../components/Artwork';
 import { GameBoard } from '../components/GameBoard';
 import { PlayerDashboard } from '../components/PlayerDashboard';
 import { ActionPanel } from '../components/ActionPanel';
@@ -28,6 +40,7 @@ export function GamePage() {
   const navigate = useNavigate();
 
   const { user } = useAuthStore();
+  const { soundEnabled, toggleSound } = useUiStore();
   const {
     room,
     myPlayerId,
@@ -57,6 +70,12 @@ export function GamePage() {
   } = useGameStore();
 
   const [dismissedCardTs, setDismissedCardTs] = useState<number>(0);
+  const [rollPending, setRollPending] = useState(false);
+  const [mobilePlayersOpen, setMobilePlayersOpen] = useState(true);
+  const prevVersionRef = useRef<number | null>(null);
+
+  const animation = useBoardAnimation(gameState);
+  const isAnimationBusy = animation.isDiceRolling || animation.isTokenMoving;
 
   // Fetch room on reload & resolve playerId
   useEffect(() => {
@@ -99,6 +118,7 @@ export function GamePage() {
     };
 
     const handleGameState = (payload: { room?: RoomSummaryDTO; gameState: any }) => {
+      setRollPending(false);
       if (payload.room) setRoom(payload.room);
       setGameState(payload.gameState);
     };
@@ -112,6 +132,7 @@ export function GamePage() {
     };
 
     const handleError = (payload: { error: string }) => {
+      setRollPending(false);
       pushToast(payload.error, 'error');
     };
 
@@ -133,6 +154,20 @@ export function GamePage() {
       socket.off('error', handleError);
     };
   }, [code, user?.id]);
+
+  // Trigger contextual tabletop sound effects on authoritative transitions
+  useEffect(() => {
+    if (!gameState) return;
+    const prevVersion = prevVersionRef.current;
+    prevVersionRef.current = gameState.version;
+    if (prevVersion === null || prevVersion === gameState.version) return;
+
+    const latestLog = gameState.logs[gameState.logs.length - 1];
+    if (!latestLog) return;
+    if (latestLog.type === 'PROPERTY') sound.purchase();
+    else if (latestLog.type === 'RENT') sound.cash();
+    else if (latestLog.type === 'VICTORY') sound.victory();
+  }, [gameState]);
 
   const map = useMemo(
     () => getBoardMap(gameState?.mapId || room?.settings.mapId || 'classic-world'),
@@ -157,6 +192,11 @@ export function GamePage() {
 
   const emitAction = (event: string, payload: Record<string, unknown> = {}) => {
     if (!room) return;
+    sound.click();
+    if (event === 'game:roll') {
+      if (rollPending || isAnimationBusy) return;
+      setRollPending(true);
+    }
     getSocket().emit(event, {
       roomCode: room.code,
       actionId: newActionId(),
@@ -166,15 +206,17 @@ export function GamePage() {
 
   if (!room || !gameState) {
     return (
-      <div className="min-h-screen bg-[#130F1D] flex flex-col items-center justify-center gap-4 p-4">
-        <span className="loading loading-spinner loading-lg text-[#8B70E8]" />
-        <p className="text-sm text-[#AAA0BB]">Synchronizing game state...</p>
+      <div className="min-h-screen bg-[#F8F5EC] flex flex-col items-center justify-center gap-4 p-4">
+        <span className="loading loading-spinner loading-lg text-[#39BFA5]" />
+        <p className="text-sm font-semibold text-[#788095]">Synchronizing tabletop state...</p>
       </div>
     );
   }
 
   const drawnCardVisible =
-    gameState.lastDrawnCard && gameState.lastDrawnCard.timestamp > dismissedCardTs
+    !isAnimationBusy &&
+    gameState.lastDrawnCard &&
+    gameState.lastDrawnCard.timestamp > dismissedCardTs
       ? {
           card: gameState.lastDrawnCard.card,
           playerName:
@@ -184,36 +226,45 @@ export function GamePage() {
       : null;
 
   return (
-    <div className="min-h-screen bg-[#130F1D] flex flex-col">
-      {/* Compact Game Top Bar */}
-      <header className="border-b border-[#8B70E8]/20 bg-[#130F1D]/95 px-4 py-2.5">
+    <div className="min-h-screen bg-[#F8F5EC] flex flex-col">
+      {/* Tabletop Top Bar */}
+      <header className="border-b border-[#E6DFCE] bg-[#FFFFFF]/95 px-4 py-2.5 sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(`/room/${room.code}`)}
-              className="btn btn-xs sm:btn-sm btn-ghost text-[#AAA0BB] hover:text-white gap-1"
+              className="btn btn-xs sm:btn-sm btn-ghost rounded-xl text-[#788095] hover:text-[#202B46] gap-1"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Lobby</span>
             </button>
             <div className="flex items-center gap-2">
               <MetroVaultLogo size={28} />
-              <span className="font-display text-base font-bold text-white">MetroVault</span>
-              <span className="rounded bg-[#302448] px-2 py-0.5 text-xs font-bold text-[#8B70E8]">
+              <span className="font-display text-base font-bold text-[#202B46]">MetroVault</span>
+              <span className="rounded-lg bg-[#202B46] px-2 py-0.5 text-xs font-extrabold text-white">
                 {room.code}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundEnabled ? 'Mute sounds' : 'Unmute sounds'}
+              className="btn btn-xs sm:btn-sm btn-ghost rounded-xl text-[#788095] hover:text-[#202B46]"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
             {myPlayer && (
-              <div className="rounded-xl bg-[#211A32] border border-[#39C982]/30 px-3 py-1 text-xs font-bold text-[#39C982]">
+              <div className="rounded-xl bg-[#E9F9F5] border border-[#39BFA5]/40 px-3 py-1 text-xs font-extrabold text-[#1B7D6A]">
                 {myPlayer.avatar} ${myPlayer.cash}
               </div>
             )}
             <button
               onClick={() => setMobileChatOpen(true)}
-              className="xl:hidden btn btn-xs sm:btn-sm bg-[#302448] border-[#8B70E8]/30 text-white gap-1"
+              className="xl:hidden btn btn-xs sm:btn-sm rounded-xl bg-[#202B46] border-none text-white font-bold gap-1"
             >
               <MessageSquare className="w-4 h-4" />
               Chat
@@ -224,15 +275,15 @@ export function GamePage() {
 
       {/* Toasts */}
       {toasts.length > 0 && (
-        <div className="fixed top-14 right-4 z-50 space-y-2 max-w-xs">
+        <div className="fixed top-16 right-4 z-50 space-y-2 max-w-xs">
           {toasts.map((t) => (
             <div
               key={t.id}
               onClick={() => dismissToast(t.id)}
-              className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-lg backdrop-blur-md ${
+              className={`cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-bold shadow-tabletop ${
                 t.tone === 'error'
-                  ? 'border-[#ED5B70]/50 bg-[#ED5B70]/25 text-white'
-                  : 'border-[#8B70E8]/40 bg-[#211A32]/95 text-white'
+                  ? 'border-[#FF806B] bg-[#FFF0ED] text-[#C9432F]'
+                  : 'border-[#39BFA5] bg-[#FFFFFF] text-[#202B46]'
               }`}
             >
               {t.message}
@@ -243,13 +294,15 @@ export function GamePage() {
 
       {/* Main Responsive Layout */}
       <main className="mx-auto w-full max-w-[1600px] flex-1 p-2.5 sm:p-4 grid gap-4 xl:grid-cols-12 items-start">
-        {/* Left Sidebar: Players & Action Panel */}
+        {/* Left Sidebar: Action Panel + Collapsible Players on Mobile */}
         <div className="xl:col-span-3 space-y-4 order-2 xl:order-1">
           <ActionPanel
             gameState={gameState}
             map={map}
             settings={room.settings}
             myPlayerId={resolvedPlayerId}
+            isAnimationBusy={isAnimationBusy}
+            rollPending={rollPending}
             onRollDice={() => emitAction('game:roll')}
             onBuyProperty={() => emitAction('game:buy')}
             onDeclineProperty={() => emitAction('game:decline')}
@@ -262,13 +315,34 @@ export function GamePage() {
             onInspectSpace={(idx) => setSelectedSpaceIndex(idx)}
           />
 
-          <PlayerDashboard
-            gameState={gameState}
-            map={map}
-            myPlayerId={resolvedPlayerId}
-            onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
-            onTradeWithPlayer={(pid) => openTradeModal(pid)}
-          />
+          {/* Mobile collapsible toggle for players list */}
+          <div className="xl:hidden">
+            <button
+              type="button"
+              onClick={() => setMobilePlayersOpen((v) => !v)}
+              className="btn btn-sm w-full rounded-2xl bg-[#FFFFFF] border border-[#E6DFCE] text-[#202B46] font-bold justify-between"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#39BFA5]" />
+                Players & Balances ({gameState.playerOrder.length})
+              </span>
+              {mobilePlayersOpen ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+
+          <div className={mobilePlayersOpen ? 'block' : 'hidden xl:block'}>
+            <PlayerDashboard
+              gameState={gameState}
+              map={map}
+              myPlayerId={resolvedPlayerId}
+              onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              onTradeWithPlayer={(pid) => openTradeModal(pid)}
+            />
+          </div>
         </div>
 
         {/* Center: Square Board */}
@@ -277,6 +351,10 @@ export function GamePage() {
             map={map}
             gameState={gameState}
             settings={room.settings}
+            myPlayerId={resolvedPlayerId}
+            animation={animation}
+            rollPending={rollPending}
+            onRollDice={() => emitAction('game:roll')}
             onSelectSpace={(idx) => setSelectedSpaceIndex(idx)}
           />
         </div>
@@ -296,12 +374,13 @@ export function GamePage() {
 
       {/* Mobile Collapsible Chat Drawer */}
       {mobileChatOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden flex justify-end bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-[#130F1D] h-full p-3 flex flex-col">
+        <div className="fixed inset-0 z-50 xl:hidden flex justify-end bg-[#202B46]/50 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm bg-[#F8F5EC] h-full p-3 flex flex-col">
             <div className="flex justify-end mb-2">
               <button
                 onClick={() => setMobileChatOpen(false)}
-                className="btn btn-sm btn-ghost text-white"
+                aria-label="Close chat drawer"
+                className="btn btn-sm btn-ghost text-[#202B46]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -340,13 +419,15 @@ export function GamePage() {
         onSelectSpace={(idx) => setSelectedSpaceIndex(idx)}
       />
 
-      <AuctionModal
-        auction={gameState.activeAuction}
-        gameState={gameState}
-        myPlayerId={resolvedPlayerId}
-        onBid={(amount) => emitAction('game:auction_bid', { amount })}
-        onPass={() => emitAction('game:auction_pass')}
-      />
+      {!isAnimationBusy && (
+        <AuctionModal
+          auction={gameState.activeAuction}
+          gameState={gameState}
+          myPlayerId={resolvedPlayerId}
+          onBid={(amount) => emitAction('game:auction_bid', { amount })}
+          onPass={() => emitAction('game:auction_pass')}
+        />
+      )}
 
       <TradeModal
         open={tradeModalOpen}

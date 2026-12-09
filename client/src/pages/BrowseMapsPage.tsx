@@ -5,6 +5,7 @@ import { BOARD_MAPS, BoardMapConfig, COLOR_GROUP_HEX } from '@metrovault/shared'
 import { api } from '../services/api';
 import { useRoomStore } from '../stores/roomStore';
 import { Navbar } from '../components/Navbar';
+import { sound } from '../services/sound';
 
 interface BrowseMapsPageProps {
   onOpenAuth: () => void;
@@ -29,28 +30,27 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
   }, []);
 
   const handleSelectMap = (mapId: string) => {
+    sound.click();
     setDraftSettings({ mapId });
     navigate(`/lobby?map=${encodeURIComponent(mapId)}`);
   };
 
   return (
-    <div className="min-h-screen bg-[#130F1D] flex flex-col">
+    <div className="min-h-screen bg-[#F8F5EC] flex flex-col">
       <Navbar onOpenAuth={onOpenAuth} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8B70E8]">
-              <Globe className="w-4 h-4" />
-              Board Circuits
-            </div>
-            <h1 className="font-display text-3xl font-bold text-white mt-1">
-              Browse Board Maps
-            </h1>
-            <p className="text-sm text-[#AAA0BB] mt-1">
-              Inspect city portfolios, rent scales, and select a map for your next room.
-            </p>
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#39BFA5]">
+            <Globe className="w-4 h-4" />
+            Tabletop Circuits
           </div>
+          <h1 className="font-display text-3xl font-bold text-[#202B46] mt-1">
+            Browse Board Maps
+          </h1>
+          <p className="text-sm text-[#788095] mt-1">
+            Inspect city portfolios, rent tiers, and pick the board for your next room.
+          </p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -61,25 +61,27 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
               <div
                 key={m.id}
                 onClick={() => setPreviewMap(m)}
-                className={`mv-panel rounded-2xl p-5 cursor-pointer transition-all flex flex-col justify-between ${
+                className={`mv-panel rounded-3xl p-6 cursor-pointer transition-all flex flex-col justify-between ${
                   previewMap.id === m.id
-                    ? 'ring-2 ring-[#8B70E8]'
-                    : 'hover:border-[#8B70E8]/45'
+                    ? 'ring-2 ring-[#39BFA5]'
+                    : 'hover:border-[#39BFA5]/50'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
+                      className="rounded-full px-3 py-0.5 text-xs font-bold text-white"
                       style={{ backgroundColor: m.themeColor }}
                     >
                       {m.difficulty}
                     </span>
-                    <span className="text-xs text-[#AAA0BB]">{m.spaceCount} Spaces</span>
+                    <span className="text-xs font-bold text-[#788095]">
+                      {m.spaceCount} Spaces
+                    </span>
                   </div>
 
-                  <h2 className="mt-3 font-display text-xl font-bold text-white">{m.name}</h2>
-                  <p className="mt-1.5 text-sm text-[#AAA0BB] leading-relaxed">
+                  <h2 className="mt-3 font-display text-xl font-bold text-[#202B46]">{m.name}</h2>
+                  <p className="mt-1.5 text-sm text-[#788095] leading-relaxed">
                     {m.description}
                   </p>
 
@@ -87,44 +89,44 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                     {cities.slice(0, 8).map((c) => (
                       <span
                         key={c.index}
-                        className="inline-flex items-center gap-1 rounded-md bg-[#130F1D] px-2 py-0.5 text-[11px] text-white border border-white/10"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#F8F5EC] px-2 py-0.5 text-[11px] font-semibold text-[#202B46] border border-[#E6DFCE]"
                       >
                         <span
                           className="h-2 w-2 rounded-full"
                           style={{
                             backgroundColor: c.property
                               ? COLOR_GROUP_HEX[c.property.colorGroup]
-                              : '#8B70E8',
+                              : '#A994F5',
                           }}
                         />
                         {c.name}
                       </span>
                     ))}
                     {cities.length > 8 && (
-                      <span className="text-[11px] text-[#AAA0BB] self-center">
+                      <span className="text-[11px] font-semibold text-[#788095] self-center">
                         +{cities.length - 8} more
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                <div className="mt-5 pt-4 border-t border-[#EAE4D5]">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSelectMap(m.id);
                     }}
-                    className={`btn btn-sm w-full border-none text-white gap-1.5 ${
+                    className={`btn btn-sm w-full rounded-xl border-none text-white font-bold gap-1.5 ${
                       isSelected
-                        ? 'bg-[#39C982] text-[#091B12] hover:bg-[#2eb372]'
-                        : 'bg-[#6542C7] hover:bg-[#8B70E8]'
+                        ? 'bg-[#39BFA5] hover:bg-[#2fa890]'
+                        : 'bg-[#202B46] hover:bg-[#2f3e63]'
                     }`}
                   >
                     {isSelected ? (
                       <>
                         <CheckCircle2 className="w-4 h-4" />
-                        Selected — Create Room
+                        Selected — Open Lobby
                       </>
                     ) : (
                       <>
@@ -140,29 +142,29 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
         </div>
 
         {/* Map Space Preview Grid */}
-        <div className="mv-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mv-panel rounded-3xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h3 className="font-display text-lg font-bold text-white">
+              <h3 className="font-display text-xl font-bold text-[#202B46]">
                 {previewMap.name} — All {previewMap.spaceCount} Spaces
               </h3>
-              <p className="text-xs text-[#AAA0BB]">
+              <p className="text-xs text-[#788095]">
                 Cities, Airports, Utilities, Taxes, Treasure, Surprise & Special Events
               </p>
             </div>
             <button
               onClick={() => handleSelectMap(previewMap.id)}
-              className="btn btn-sm bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white"
+              className="btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
             >
-              Use This Map
+              Play This Map
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-2.5">
             {previewMap.spaces.map((s) => (
               <div
                 key={s.index}
-                className="rounded-xl bg-[#130F1D] border border-[#8B70E8]/20 p-2.5 flex flex-col justify-between"
+                className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-2.5 flex flex-col justify-between"
               >
                 {s.property ? (
                   <div
@@ -172,8 +174,8 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                 ) : (
                   <div className="text-sm mb-1">{s.icon || '✦'}</div>
                 )}
-                <div className="text-xs font-semibold text-white truncate">{s.name}</div>
-                <div className="text-[10px] text-[#AAA0BB]">
+                <div className="text-xs font-bold text-[#202B46] truncate">{s.name}</div>
+                <div className="text-[11px] font-semibold text-[#788095]">
                   {s.property
                     ? `$${s.property.price}`
                     : s.taxAmount

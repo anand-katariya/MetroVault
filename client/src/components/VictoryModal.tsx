@@ -1,4 +1,5 @@
 import { RotateCcw, Trophy, ArrowLeft } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { GameState } from '@metrovault/shared';
 
 interface VictoryModalProps {
@@ -14,6 +15,7 @@ export function VictoryModal({
   onPlayAgain,
   onReturnToLobby,
 }: VictoryModalProps) {
+  const prefersReduced = useReducedMotion();
   if (gameState.phase !== 'GAME_OVER') return null;
 
   const winner = gameState.winnerId ? gameState.players[gameState.winnerId] : null;
@@ -25,56 +27,61 @@ export function VictoryModal({
   const seconds = durationSec % 60;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="mv-panel w-full max-w-lg rounded-3xl p-6 space-y-5 border-[#39C982]/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#202B46]/55 p-4 backdrop-blur-sm">
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3 }}
+        className="mv-panel w-full max-w-lg rounded-3xl p-6 sm:p-7 space-y-5 border-2 border-[#FFC857]"
+      >
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#39C982]/20 border border-[#39C982]/40 text-[#39C982]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFC857]/30 border border-[#FFC857] text-[#202B46]">
             <Trophy className="w-8 h-8" />
           </div>
-          <div className="text-xs font-bold uppercase tracking-widest text-[#39C982]">
+          <div className="text-xs font-extrabold uppercase tracking-widest text-[#39BFA5]">
             Match Complete
           </div>
-          <h2 className="font-display text-3xl font-extrabold text-white">
+          <h2 className="font-display text-3xl font-bold text-[#202B46]">
             {winner ? `${winner.avatar} ${winner.name} Wins!` : 'Game Over'}
           </h2>
-          <p className="text-xs text-[#AAA0BB]">
+          <p className="text-xs font-semibold text-[#788095]">
             Duration: {minutes}m {seconds}s • {gameState.round} Rounds
           </p>
         </div>
 
         <div className="space-y-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#8B70E8]">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-[#202B46]">
             Final Rankings
           </div>
           {gameState.rankings.map((r) => (
             <div
               key={r.playerId}
-              className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 border ${
+              className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 border ${
                 r.rank === 1
-                  ? 'bg-[#39C982]/15 border-[#39C982]/40'
-                  : 'bg-[#130F1D]/80 border-white/10'
+                  ? 'bg-[#E9F9F5] border-[#39BFA5]'
+                  : 'bg-[#F8F5EC] border-[#E6DFCE]'
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <span className="font-display text-sm font-extrabold text-[#8B70E8] w-5">
+                <span className="font-display text-sm font-bold text-[#202B46] w-5">
                   #{r.rank}
                 </span>
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-sm"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-sm shadow-sm"
                   style={{ backgroundColor: r.tokenColor }}
                 >
                   {r.avatar}
                 </span>
                 <div>
-                  <div className="text-sm font-bold text-white">{r.name}</div>
-                  <div className="text-[11px] text-[#AAA0BB]">
+                  <div className="text-sm font-bold text-[#202B46]">{r.name}</div>
+                  <div className="text-[11px] text-[#788095]">
                     {r.propertiesOwned} properties • Cash ${r.cash}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm font-extrabold text-white">${r.netWorth}</div>
-                <div className="text-[10px] text-[#AAA0BB]">
+                <div className="text-sm font-extrabold text-[#202B46]">${r.netWorth}</div>
+                <div className="text-[10px] font-semibold text-[#788095]">
                   {r.isBankrupt ? 'Bankrupt' : 'Net Worth'}
                 </div>
               </div>
@@ -86,7 +93,7 @@ export function VictoryModal({
           {isHost && (
             <button
               onClick={onPlayAgain}
-              className="btn flex-1 bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-bold gap-1.5"
+              className="btn flex-1 rounded-2xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold gap-1.5"
             >
               <RotateCcw className="w-4 h-4" />
               Play Again
@@ -94,13 +101,13 @@ export function VictoryModal({
           )}
           <button
             onClick={onReturnToLobby}
-            className="btn flex-1 bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white font-bold gap-1.5"
+            className="btn flex-1 rounded-2xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" />
             Return to Lobby
           </button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

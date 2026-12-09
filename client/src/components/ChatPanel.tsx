@@ -26,18 +26,20 @@ export function ChatPanel({ messages, onSendMessage, disabled, className = '' }:
   };
 
   return (
-    <div className={`mv-panel flex flex-col rounded-2xl overflow-hidden ${className}`}>
-      <div className="flex items-center justify-between border-b border-[#8B70E8]/20 px-4 py-3">
+    <div className={`mv-panel flex flex-col rounded-3xl overflow-hidden ${className}`}>
+      <div className="flex items-center justify-between border-b border-[#EAE4D5] px-4 py-3 bg-[#FFFFFF]">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-[#8B70E8]" />
-          <span className="font-display text-sm font-bold text-white">Room Chat</span>
+          <MessageSquare className="w-4 h-4 text-[#39BFA5]" />
+          <span className="font-display text-sm font-bold text-[#202B46]">Table Chat</span>
         </div>
-        <span className="text-[11px] text-[#AAA0BB]">{messages.length} msgs</span>
+        <span className="rounded-full bg-[#F8F5EC] px-2 py-0.5 text-[11px] font-semibold text-[#788095]">
+          {messages.length} msgs
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 mv-scrollbar min-h-[200px]">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2 mv-scrollbar min-h-[180px] bg-[#F8F5EC]/65">
         {messages.length === 0 ? (
-          <div className="text-center text-xs text-[#AAA0BB] py-8">
+          <div className="text-center text-xs text-[#788095] py-8">
             No messages yet. Say hello to the table!
           </div>
         ) : (
@@ -46,24 +48,24 @@ export function ChatPanel({ messages, onSendMessage, disabled, className = '' }:
             return (
               <div
                 key={m.id}
-                className={`rounded-xl px-3 py-2 text-xs ${
+                className={`rounded-2xl px-3 py-2 text-xs ${
                   m.type === 'TRADE'
-                    ? 'bg-sky-500/10 border border-sky-400/25 text-sky-200'
+                    ? 'bg-[#A994F5]/15 border border-[#A994F5]/35 text-[#202B46]'
                     : m.type === 'GAME'
-                    ? 'bg-[#6542C7]/15 border border-[#8B70E8]/25 text-[#E4DBFF]'
+                    ? 'bg-[#39BFA5]/12 border border-[#39BFA5]/30 text-[#202B46]'
                     : isSystem
-                    ? 'bg-[#130F1D]/60 text-[#AAA0BB]'
-                    : 'bg-[#130F1D]/90 border border-white/5 text-white'
+                    ? 'bg-[#EDE8DA]/70 text-[#788095]'
+                    : 'bg-[#FFFFFF] border border-[#E6DFCE] text-[#273047] shadow-sm'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <div className="flex items-center gap-1.5 font-semibold">
+                  <div className="flex items-center gap-1.5 font-bold">
                     <span>{m.senderAvatar}</span>
-                    <span className={isSystem ? 'text-[#8B70E8]' : 'text-white'}>
+                    <span className={isSystem ? 'text-[#202B46]' : 'text-[#202B46]'}>
                       {m.senderName}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#AAA0BB]">
+                  <span className="text-[10px] text-[#788095]">
                     {new Date(m.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -80,7 +82,7 @@ export function ChatPanel({ messages, onSendMessage, disabled, className = '' }:
 
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-[#8B70E8]/20 p-2.5 bg-[#130F1D]/70"
+        className="flex items-center gap-2 border-t border-[#EAE4D5] p-2.5 bg-[#FFFFFF]"
       >
         <input
           type="text"
@@ -89,12 +91,13 @@ export function ChatPanel({ messages, onSendMessage, disabled, className = '' }:
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={disabled ? 'Join room to chat...' : 'Message players...'}
-          className="input input-sm flex-1 bg-[#211A32] border-[#8B70E8]/25 text-white text-xs"
+          className="input input-sm flex-1 rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46] text-xs"
         />
         <button
           type="submit"
           disabled={disabled || !text.trim()}
-          className="btn btn-sm bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white"
+          aria-label="Send chat message"
+          className="btn btn-sm rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white"
         >
           <Send className="w-3.5 h-3.5" />
         </button>

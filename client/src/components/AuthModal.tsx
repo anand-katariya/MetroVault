@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { PLAYER_AVATARS } from '@metrovault/shared';
 import { useAuthStore } from '../stores/authStore';
+import { sound } from '../services/sound';
 
 interface AuthModalProps {
   open: boolean;
@@ -21,6 +23,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    sound.click();
     try {
       if (tab === 'guest') {
         await loginAsGuest(displayName.trim() || 'Guest', avatar);
@@ -36,26 +39,27 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="mv-panel w-full max-w-md rounded-2xl p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#202B46]/45 p-4 backdrop-blur-[2px]">
+      <div className="mv-panel w-full max-w-md rounded-3xl p-6 relative">
         <button
           onClick={() => {
             clearError();
             onClose();
           }}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-[#AAA0BB] hover:bg-[#302448] hover:text-white"
+          aria-label="Close modal"
+          className="absolute right-4 top-4 rounded-xl p-1.5 text-[#788095] hover:bg-[#F8F5EC] hover:text-[#202B46]"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="font-display text-xl font-bold text-white mb-1">
-          Enter MetroVault
+        <h2 className="font-display text-2xl font-bold text-[#202B46] mb-1">
+          Welcome to MetroVault
         </h2>
-        <p className="text-sm text-[#AAA0BB] mb-4">
-          Play instantly as a guest or sign in with your account.
+        <p className="text-sm text-[#788095] mb-5">
+          Jump in immediately as a guest or use your MetroVault account.
         </p>
 
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#130F1D] p-1 mb-5">
+        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-1 mb-5">
           {(['guest', 'login', 'register'] as const).map((t) => (
             <button
               key={t}
@@ -64,19 +68,19 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 clearError();
                 setTab(t);
               }}
-              className={`rounded-lg py-2 text-xs font-semibold capitalize transition-all ${
+              className={`rounded-xl py-2 text-xs font-bold transition-all ${
                 tab === t
-                  ? 'bg-[#6542C7] text-white shadow'
-                  : 'text-[#AAA0BB] hover:text-white'
+                  ? 'bg-[#202B46] text-white shadow-sm'
+                  : 'text-[#788095] hover:text-[#202B46]'
               }`}
             >
-              {t === 'guest' ? 'Guest Play' : t === 'login' ? 'Sign In' : 'Register'}
+              {t === 'guest' ? 'Guest Play' : t === 'login' ? 'Log In' : 'Register'}
             </button>
           ))}
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-[#ED5B70]/40 bg-[#ED5B70]/15 px-3 py-2 text-xs text-[#ED5B70]">
+          <div className="mb-4 rounded-2xl border border-[#FF806B]/45 bg-[#FF806B]/12 px-3.5 py-2.5 text-xs font-semibold text-[#C9432F]">
             {error}
           </div>
         )}
@@ -85,8 +89,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           {(tab === 'guest' || tab === 'register') && (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#AAA0BB] mb-1.5">
-                  Player Name
+                <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                  Display Name
                 </label>
                 <input
                   type="text"
@@ -95,13 +99,13 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   maxLength={24}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="input input-bordered w-full bg-[#130F1D] border-[#8B70E8]/30 text-white"
+                  className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46] focus:border-[#39BFA5]"
                   placeholder="Enter display name"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#AAA0BB] mb-1.5">
+                <label className="block text-xs font-bold text-[#273047] mb-1.5">
                   Choose Avatar
                 </label>
                 <div className="grid grid-cols-6 gap-2">
@@ -112,8 +116,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       onClick={() => setAvatar(a)}
                       className={`flex h-10 items-center justify-center rounded-xl text-xl transition-all ${
                         avatar === a
-                          ? 'bg-[#6542C7] ring-2 ring-[#8B70E8]'
-                          : 'bg-[#130F1D] hover:bg-[#302448]'
+                          ? 'bg-[#39BFA5]/20 ring-2 ring-[#39BFA5] scale-105'
+                          : 'bg-[#F8F5EC] hover:bg-[#EDE8DA]'
                       }`}
                     >
                       {a}
@@ -127,7 +131,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           {(tab === 'login' || tab === 'register') && (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#AAA0BB] mb-1.5">
+                <label className="block text-xs font-bold text-[#273047] mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -135,12 +139,12 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input input-bordered w-full bg-[#130F1D] border-[#8B70E8]/30 text-white"
+                  className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46] focus:border-[#39BFA5]"
                   placeholder="you@example.com"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#AAA0BB] mb-1.5">
+                <label className="block text-xs font-bold text-[#273047] mb-1.5">
                   Password
                 </label>
                 <input
@@ -149,7 +153,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input input-bordered w-full bg-[#130F1D] border-[#8B70E8]/30 text-white"
+                  className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46] focus:border-[#39BFA5]"
                   placeholder="Minimum 6 characters"
                 />
               </div>
@@ -159,7 +163,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={loading}
-            className="btn w-full bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white font-semibold"
+            className="btn w-full rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold shadow-sm"
           >
             {loading
               ? 'Connecting...'
@@ -170,6 +174,15 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               : 'Create Account'}
           </button>
         </form>
+
+        <div className="mt-4 pt-3 border-t border-[#EAE4D5] flex items-center justify-between text-xs text-[#788095]">
+          <Link to="/login" onClick={onClose} className="hover:text-[#202B46] font-semibold">
+            Full Login Page
+          </Link>
+          <Link to="/register" onClick={onClose} className="hover:text-[#202B46] font-semibold">
+            Full Sign Up Page
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -103,16 +103,19 @@ export function TradeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="mv-panel w-full max-w-2xl rounded-2xl p-5 space-y-5 max-h-[90vh] overflow-y-auto mv-scrollbar">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#202B46]/50 p-4 backdrop-blur-[2px]">
+      <div className="mv-panel w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto mv-scrollbar">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ArrowLeftRight className="w-5 h-5 text-[#8B70E8]" />
-            <h2 className="font-display text-xl font-bold text-white">Trade Center</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A994F5]/20">
+              <ArrowLeftRight className="w-5 h-5 text-[#202B46]" />
+            </div>
+            <h2 className="font-display text-xl font-bold text-[#202B46]">Trade Center</h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#AAA0BB] hover:bg-[#302448] hover:text-white"
+            aria-label="Close trade center"
+            className="rounded-xl p-1.5 text-[#788095] hover:bg-[#F8F5EC] hover:text-[#202B46]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -121,7 +124,7 @@ export function TradeModal({
         {/* Active Trades */}
         {activeTrades.length > 0 && (
           <div className="space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#39C982]">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#1B7D6A]">
               Active Offers
             </div>
             {activeTrades.map((t) => {
@@ -131,20 +134,20 @@ export function TradeModal({
               return (
                 <div
                   key={t.id}
-                  className="rounded-xl bg-[#130F1D] border border-[#8B70E8]/30 p-3 space-y-2"
+                  className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">
+                    <span className="font-extrabold text-[#202B46]">
                       {from?.name} → {to?.name}
                     </span>
-                    <span className="rounded bg-[#6542C7]/30 px-2 py-0.5 text-[10px] text-[#8B70E8]">
+                    <span className="rounded-full bg-[#A994F5]/25 px-2.5 py-0.5 text-[10px] font-bold text-[#202B46]">
                       {t.status}
                     </span>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-[#211A32] p-2">
-                      <div className="text-[#AAA0BB] mb-1">{from?.name} offers:</div>
-                      <div className="text-white font-semibold">
+                    <div className="rounded-xl bg-[#FFFFFF] border border-[#E6DFCE] p-2.5">
+                      <div className="text-[#788095] font-semibold mb-1">{from?.name} offers:</div>
+                      <div className="text-[#202B46] font-bold">
                         ${t.offer.cash}{' '}
                         {t.offer.propertyIndices.length > 0 &&
                           `+ ${t.offer.propertyIndices
@@ -152,9 +155,9 @@ export function TradeModal({
                             .join(', ')}`}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#211A32] p-2">
-                      <div className="text-[#AAA0BB] mb-1">For {to?.name}'s:</div>
-                      <div className="text-white font-semibold">
+                    <div className="rounded-xl bg-[#FFFFFF] border border-[#E6DFCE] p-2.5">
+                      <div className="text-[#788095] font-semibold mb-1">For {to?.name}'s:</div>
+                      <div className="text-[#202B46] font-bold">
                         ${t.request.cash}{' '}
                         {t.request.propertyIndices.length > 0 &&
                           `+ ${t.request.propertyIndices
@@ -164,11 +167,11 @@ export function TradeModal({
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {isRecipient && (
+                    {isRecipient ? (
                       <>
                         <button
                           onClick={() => onRespondTrade(t.id, 'ACCEPT')}
-                          className="btn btn-xs bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-bold gap-1"
+                          className="btn btn-xs rounded-lg bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Accept
@@ -182,23 +185,22 @@ export function TradeModal({
                             setOfferProps(t.request.propertyIndices);
                             setRequestProps(t.offer.propertyIndices);
                           }}
-                          className="btn btn-xs bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white gap-1"
+                          className="btn btn-xs rounded-lg bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-1"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           Counteroffer
                         </button>
                         <button
                           onClick={() => onRespondTrade(t.id, 'REJECT')}
-                          className="btn btn-xs bg-[#ED5B70] hover:bg-[#dc455b] border-none text-white"
+                          className="btn btn-xs rounded-lg bg-[#FF806B] hover:bg-[#ea6b56] border-none text-white font-bold"
                         >
                           Reject
                         </button>
                       </>
-                    )}
-                    {!isRecipient && (
+                    ) : (
                       <button
                         onClick={() => onRespondTrade(t.id, 'CANCEL')}
-                        className="btn btn-xs bg-[#302448] text-[#AAA0BB] hover:text-white border-none"
+                        className="btn btn-xs rounded-lg bg-[#FFFFFF] border border-[#DCD4C0] text-[#788095] hover:text-[#202B46]"
                       >
                         Cancel Offer
                       </button>
@@ -213,7 +215,7 @@ export function TradeModal({
         {/* New / Counter Trade Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#8B70E8]">
+            <label className="text-xs font-extrabold uppercase tracking-wider text-[#202B46]">
               {counterTradeId ? 'Send Counteroffer To' : 'Trade Partner'}
             </label>
             <select
@@ -223,7 +225,7 @@ export function TradeModal({
                 setTargetId(e.target.value);
                 setRequestProps([]);
               }}
-              className="select select-sm bg-[#130F1D] border-[#8B70E8]/30 text-white"
+              className="select select-sm rounded-xl bg-[#F8F5EC] border-[#DCD4C0] text-[#202B46] font-bold"
             >
               {otherPlayers.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -234,13 +236,12 @@ export function TradeModal({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {/* You Offer */}
-            <div className="rounded-xl bg-[#130F1D]/80 border border-[#8B70E8]/20 p-3 space-y-3">
-              <div className="text-xs font-bold text-[#39C982]">
+            <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 space-y-3">
+              <div className="text-xs font-extrabold text-[#1B7D6A]">
                 You Offer ({myPlayer?.name})
               </div>
               <div>
-                <label className="text-[11px] text-[#AAA0BB]">
+                <label className="text-[11px] font-semibold text-[#788095]">
                   Cash (max ${myPlayer?.cash ?? 0})
                 </label>
                 <input
@@ -249,12 +250,12 @@ export function TradeModal({
                   max={myPlayer?.cash ?? 0}
                   value={offerCash}
                   onChange={(e) => setOfferCash(Number(e.target.value))}
-                  className="input input-sm w-full bg-[#211A32] border-[#8B70E8]/25 text-white mt-1"
+                  className="input input-sm w-full rounded-xl bg-[#FFFFFF] border-[#DCD4C0] text-[#202B46] font-bold mt-1"
                 />
               </div>
-              <div className="space-y-1 max-h-36 overflow-y-auto mv-scrollbar">
+              <div className="space-y-1.5 max-h-36 overflow-y-auto mv-scrollbar">
                 {myProperties.length === 0 ? (
-                  <div className="text-[11px] text-[#AAA0BB]">No properties owned</div>
+                  <div className="text-[11px] text-[#788095]">No properties owned</div>
                 ) : (
                   myProperties.map((prop) => {
                     const sp = map.spaces[prop.spaceIndex];
@@ -264,19 +265,19 @@ export function TradeModal({
                         key={prop.spaceIndex}
                         type="button"
                         onClick={() => toggleProp(offerProps, setOfferProps, prop.spaceIndex)}
-                        className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs border ${
+                        className={`w-full flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold border transition ${
                           selected
-                            ? 'bg-[#6542C7]/40 border-[#8B70E8] text-white'
-                            : 'bg-[#211A32] border-white/10 text-[#AAA0BB]'
+                            ? 'bg-[#39BFA5]/18 border-[#39BFA5] text-[#202B46]'
+                            : 'bg-[#FFFFFF] border-[#E6DFCE] text-[#788095]'
                         }`}
                       >
                         <span className="flex items-center gap-1.5 truncate">
                           <span
-                            className="h-2 w-2 rounded-full shrink-0"
+                            className="h-2.5 w-2.5 rounded-full shrink-0"
                             style={{
                               backgroundColor: sp?.property
                                 ? COLOR_GROUP_HEX[sp.property.colorGroup]
-                                : '#8B70E8',
+                                : '#A994F5',
                             }}
                           />
                           {sp?.name}
@@ -289,13 +290,12 @@ export function TradeModal({
               </div>
             </div>
 
-            {/* You Request */}
-            <div className="rounded-xl bg-[#130F1D]/80 border border-[#8B70E8]/20 p-3 space-y-3">
-              <div className="text-xs font-bold text-[#8B70E8]">
+            <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 space-y-3">
+              <div className="text-xs font-extrabold text-[#202B46]">
                 You Request ({targetPlayer?.name ?? 'Partner'})
               </div>
               <div>
-                <label className="text-[11px] text-[#AAA0BB]">
+                <label className="text-[11px] font-semibold text-[#788095]">
                   Cash (max ${targetPlayer?.cash ?? 0})
                 </label>
                 <input
@@ -304,12 +304,12 @@ export function TradeModal({
                   max={targetPlayer?.cash ?? 0}
                   value={requestCash}
                   onChange={(e) => setRequestCash(Number(e.target.value))}
-                  className="input input-sm w-full bg-[#211A32] border-[#8B70E8]/25 text-white mt-1"
+                  className="input input-sm w-full rounded-xl bg-[#FFFFFF] border-[#DCD4C0] text-[#202B46] font-bold mt-1"
                 />
               </div>
-              <div className="space-y-1 max-h-36 overflow-y-auto mv-scrollbar">
+              <div className="space-y-1.5 max-h-36 overflow-y-auto mv-scrollbar">
                 {targetProperties.length === 0 ? (
-                  <div className="text-[11px] text-[#AAA0BB]">No properties owned</div>
+                  <div className="text-[11px] text-[#788095]">No properties owned</div>
                 ) : (
                   targetProperties.map((prop) => {
                     const sp = map.spaces[prop.spaceIndex];
@@ -321,19 +321,19 @@ export function TradeModal({
                         onClick={() =>
                           toggleProp(requestProps, setRequestProps, prop.spaceIndex)
                         }
-                        className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs border ${
+                        className={`w-full flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-semibold border transition ${
                           selected
-                            ? 'bg-[#6542C7]/40 border-[#8B70E8] text-white'
-                            : 'bg-[#211A32] border-white/10 text-[#AAA0BB]'
+                            ? 'bg-[#A994F5]/25 border-[#A994F5] text-[#202B46]'
+                            : 'bg-[#FFFFFF] border-[#E6DFCE] text-[#788095]'
                         }`}
                       >
                         <span className="flex items-center gap-1.5 truncate">
                           <span
-                            className="h-2 w-2 rounded-full shrink-0"
+                            className="h-2.5 w-2.5 rounded-full shrink-0"
                             style={{
                               backgroundColor: sp?.property
                                 ? COLOR_GROUP_HEX[sp.property.colorGroup]
-                                : '#8B70E8',
+                                : '#A994F5',
                             }}
                           />
                           {sp?.name}
@@ -352,7 +352,7 @@ export function TradeModal({
               <button
                 type="button"
                 onClick={() => setCounterTradeId(null)}
-                className="btn btn-sm bg-[#302448] border-none text-white"
+                className="btn btn-sm rounded-xl bg-[#F8F5EC] border border-[#DCD4C0] text-[#202B46]"
               >
                 Cancel Counter
               </button>
@@ -360,7 +360,7 @@ export function TradeModal({
             <button
               type="submit"
               disabled={!targetId}
-              className="btn btn-sm flex-1 bg-[#6542C7] hover:bg-[#8B70E8] border-none text-white font-bold"
+              className="btn btn-sm flex-1 rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold"
             >
               {counterTradeId ? 'Send Counteroffer' : 'Send Trade Proposal'}
             </button>
