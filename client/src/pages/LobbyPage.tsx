@@ -317,12 +317,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F5EC] flex flex-col">
+    <div className="min-h-screen bg-[#14101D] flex flex-col">
       <Navbar onOpenAuth={onOpenAuth} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 space-y-6">
         {error && (
-          <div className="rounded-2xl border border-[#FF806B]/50 bg-[#FF806B]/12 px-4 py-3 text-sm font-semibold text-[#C9432F] flex items-center justify-between">
+          <div className="rounded-xl border border-[#DE7448]/50 bg-[#DE7448]/15 px-4 py-3 text-sm text-[#FF9B7D] flex items-center justify-between">
             <span>{error}</span>
             <button onClick={() => setError(null)} className="text-xs underline">
               Dismiss
@@ -330,38 +330,36 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
           </div>
         )}
 
-        {/* CASE 1: Inside a Room (/room/:code) */}
         {routeCode && room ? (
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-6">
-              {/* Room Header */}
-              <div className="mv-panel rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="mv-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded-xl bg-[#202B46] px-3 py-1 text-xs font-extrabold tracking-widest text-white">
+                    <span className="rounded-lg bg-[#714BE4] px-2.5 py-1 text-xs font-extrabold tracking-widest text-white">
                       {room.code}
                     </span>
-                    <span className="rounded-full bg-[#F8F5EC] border border-[#E6DFCE] px-2.5 py-0.5 text-xs font-bold text-[#788095]">
-                      {room.settings.isPrivate ? 'Private Table' : 'Public Table'}
+                    <span className="text-xs text-[#9D94B3]">
+                      {room.settings.isPrivate ? 'Private Room' : 'Public Room'}
                     </span>
                   </div>
-                  <h1 className="mt-2 font-display text-2xl font-bold text-[#202B46]">
-                    Waiting Room ({room.players.length}/{room.settings.maxPlayers})
+                  <h1 className="mt-2 font-display text-2xl font-bold text-white">
+                    Game Lobby ({room.players.length}/{room.settings.maxPlayers})
                   </h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={copyInviteUrl}
-                    className="btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold gap-1.5"
+                    className="btn btn-sm rounded-xl bg-[#2A223F] hover:bg-[#3A2F58] border border-[#352B50] text-white gap-1.5"
                   >
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    {copied ? 'Link Copied!' : 'Copy Invite Link'}
+                    {copied ? <Check className="w-4 h-4 text-[#39C982]" /> : <Copy className="w-4 h-4" />}
+                    {copied ? 'Invite Copied!' : 'Copy Invite Link'}
                   </button>
                   {isSeatedInRoom && (
                     <button
                       onClick={handleLeaveRoom}
-                      className="btn btn-sm btn-ghost rounded-xl text-[#FF806B] hover:bg-[#FF806B]/12 gap-1"
+                      className="btn btn-sm btn-ghost text-[#DE7448] hover:bg-[#DE7448]/15 gap-1"
                     >
                       <DoorOpen className="w-4 h-4" />
                       Leave
@@ -370,36 +368,31 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                 </div>
               </div>
 
-              {/* Join card when arriving via invite link */}
               {!isSeatedInRoom && (
-                <div className="mv-panel rounded-3xl p-6 space-y-4 border-2 border-[#39BFA5]">
-                  <h2 className="font-display text-xl font-bold text-[#202B46]">
-                    Pick Your Token & Join Table {room.code}
+                <div className="mv-panel rounded-2xl p-5 space-y-4 border-[#39C982]/45">
+                  <h2 className="font-display text-lg font-bold text-white">
+                    Customize Your Seat & Join Room {room.code}
                   </h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-bold text-[#273047] mb-1">
-                        Player Name
-                      </label>
+                      <label className="block text-xs text-[#9D94B3] mb-1">Player Name</label>
                       <input
                         type="text"
                         value={playerName}
                         onChange={(e) => setPlayerName(e.target.value)}
-                        className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#DCD4C0] text-[#202B46]"
+                        className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#273047] mb-1">Avatar</label>
+                      <label className="block text-xs text-[#9D94B3] mb-1">Avatar</label>
                       <div className="flex flex-wrap gap-1.5">
                         {PLAYER_AVATARS.slice(0, 8).map((a) => (
                           <button
                             key={a}
                             type="button"
                             onClick={() => setAvatar(a)}
-                            className={`h-9 w-9 rounded-xl text-lg ${
-                              avatar === a
-                                ? 'bg-[#39BFA5]/20 ring-2 ring-[#39BFA5]'
-                                : 'bg-[#F8F5EC]'
+                            className={`h-9 w-9 rounded-lg text-lg ${
+                              avatar === a ? 'bg-[#714BE4] ring-2 ring-[#8E6FF7]' : 'bg-[#14101D]'
                             }`}
                           >
                             {a}
@@ -409,30 +402,26 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#273047] mb-1.5">
-                      Select Token
-                    </label>
+                    <label className="block text-xs text-[#9D94B3] mb-1.5">Select Token</label>
                     <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
                       {PLAYER_TOKENS.map((t) => (
                         <button
                           key={t.id}
                           type="button"
                           onClick={() => setSelectedTokenId(t.id)}
-                          className={`rounded-2xl p-2 flex flex-col items-center gap-1 border text-xs transition ${
+                          className={`rounded-xl p-2 flex flex-col items-center gap-1 border text-xs ${
                             selectedTokenId === t.id
-                              ? 'border-[#202B46] bg-[#F8F5EC] ring-2 ring-[#39BFA5]'
-                              : 'border-[#E6DFCE] bg-[#FFFFFF]'
+                              ? 'border-white bg-[#2A223F]'
+                              : 'border-[#352B50] bg-[#14101D]'
                           }`}
                         >
                           <span
-                            className="h-7 w-7 rounded-full flex items-center justify-center text-sm shadow-sm"
+                            className="h-6 w-6 rounded-full flex items-center justify-center text-sm"
                             style={{ backgroundColor: t.color }}
                           >
                             {t.icon}
                           </span>
-                          <span className="text-[10px] font-semibold text-[#788095]">
-                            {t.name}
-                          </span>
+                          <span className="text-[10px] text-[#9D94B3]">{t.name}</span>
                         </button>
                       ))}
                     </div>
@@ -440,26 +429,25 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                   <button
                     disabled={busy}
                     onClick={() => handleJoinRoom(room.code)}
-                    className="btn w-full rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
+                    className="btn w-full rounded-xl bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-bold"
                   >
-                    {busy ? 'Joining...' : 'Join This Table'}
+                    {busy ? 'Joining...' : 'Join This Room'}
                   </button>
                 </div>
               )}
 
-              {/* Animated Player Seats */}
-              <div className="mv-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="mv-panel rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#202B46] flex items-center gap-2">
-                    <Users className="w-5 h-5 text-[#39BFA5]" />
-                    Seated Players ({room.players.length}/{room.settings.maxPlayers})
+                  <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
+                    <Users className="w-5 h-5 text-[#8E6FF7]" />
+                    Players in Lobby ({room.players.length}/{room.settings.maxPlayers})
                   </h2>
                   {isHost &&
                     room.settings.allowBots &&
                     room.players.length < room.settings.maxPlayers && (
                       <button
                         onClick={handleAddBot}
-                        className="btn btn-xs rounded-lg bg-[#A994F5]/20 hover:bg-[#A994F5]/35 border border-[#A994F5]/40 text-[#202B46] font-bold gap-1"
+                        className="btn btn-xs rounded-lg bg-[#2A223F] hover:bg-[#714BE4] border border-[#352B50] text-white gap-1"
                       >
                         <Bot className="w-3.5 h-3.5" />
                         Add AI Bot
@@ -473,50 +461,43 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                       <motion.div
                         key={p.id}
                         layout
-                        initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                        initial={{ opacity: 0, scale: 0.92, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.22 }}
-                        className="flex items-center justify-between rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3"
+                        exit={{ opacity: 0, scale: 0.92 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex items-center justify-between rounded-xl bg-[#14101D]/90 border border-[#352B50] p-3"
                       >
                         <div className="flex items-center gap-3">
                           <div
-                            className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white text-lg shadow-token"
+                            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-lg"
                             style={{ backgroundColor: p.tokenColor }}
                           >
                             {p.avatar}
                           </div>
                           <div>
-                            <div className="flex items-center gap-1.5 text-sm font-bold text-[#202B46]">
+                            <div className="flex items-center gap-1.5 text-sm font-bold text-white">
                               <span>{p.name}</span>
                               {p.isHost && (
-                                <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FFC857]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#202B46]">
+                                <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">
                                   <Crown className="w-3 h-3" />
                                   Host
                                 </span>
                               )}
                               {p.isBot && (
-                                <span className="rounded-full bg-[#A994F5]/25 px-2 py-0.5 text-[10px] font-bold text-[#202B46]">
+                                <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">
                                   BOT
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#39BFA5]">
-                              <span
-                                className={`h-2 w-2 rounded-full ${
-                                  p.isConnected ? 'bg-[#39BFA5]' : 'bg-[#FFC857]'
-                                }`}
-                              />
-                              <span className={p.isConnected ? 'text-[#1B7D6A]' : 'text-[#788095]'}>
-                                {p.isConnected ? 'Ready' : 'Reconnecting...'}
-                              </span>
+                            <div className="text-xs text-[#39C982]">
+                              {p.isConnected ? 'Ready' : 'Reconnecting...'}
                             </div>
                           </div>
                         </div>
                         {isHost && p.isBot && (
                           <button
                             onClick={() => handleRemoveBot(p.id)}
-                            className="btn btn-ghost btn-xs text-[#FF806B]"
+                            className="btn btn-ghost btn-xs text-[#DE7448]"
                             title="Remove bot"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -526,36 +507,34 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                     ))}
                   </AnimatePresence>
 
-                  {/* Open empty seat indicators */}
                   {Array.from({
                     length: Math.max(0, room.settings.maxPlayers - room.players.length),
                   }).map((_, idx) => (
                     <div
                       key={`empty-${idx}`}
-                      className="flex items-center justify-center rounded-2xl border-2 border-dashed border-[#DCD4C0] p-3 text-xs font-semibold text-[#788095] min-h-[68px]"
+                      className="flex items-center justify-center rounded-xl border border-dashed border-[#352B50] p-3 text-xs text-[#9D94B3] min-h-[66px]"
                     >
                       Open Seat
                     </div>
                   ))}
                 </div>
 
-                {/* Map Preview Strip */}
-                <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-3 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
                       style={{ backgroundColor: activeMap.themeColor }}
                     >
                       <Globe className="w-4 h-4" />
                     </span>
                     <div>
-                      <div className="text-xs font-bold text-[#788095]">Selected Board</div>
-                      <div className="text-sm font-bold text-[#202B46]">
+                      <div className="text-[11px] text-[#9D94B3]">Selected Map</div>
+                      <div className="text-xs font-bold text-white">
                         {activeMap.name} • {activeMap.spaceCount} Spaces
                       </div>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#FFFFFF] border border-[#E6DFCE] px-2.5 py-1 text-xs font-bold text-[#202B46]">
+                  <span className="rounded-lg bg-[#211B31] px-2.5 py-1 text-xs font-bold text-[#39C982]">
                     ${room.settings.startingCash} Start
                   </span>
                 </div>
@@ -564,7 +543,7 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                   <button
                     disabled={room.players.length < 2}
                     onClick={handleStartGame}
-                    className="btn btn-lg w-full rounded-2xl bg-[#39BFA5] hover:bg-[#2fa890] disabled:bg-[#E6DFCE] disabled:text-[#788095] border-none text-white font-extrabold gap-2 shadow-tabletop"
+                    className="btn btn-lg w-full rounded-xl bg-[#714BE4] hover:bg-[#8561F2] disabled:bg-[#2A223F] disabled:text-[#9D94B3] border-none text-white font-extrabold gap-2 shadow-glow"
                   >
                     <Play className="w-5 h-5 fill-current" />
                     {room.players.length < 2
@@ -591,23 +570,21 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
             </div>
           </div>
         ) : (
-          /* CASE 2: Lobby Hub (/lobby) */
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-6">
-              <div className="mv-panel rounded-3xl p-6 space-y-5">
+              <div className="mv-panel rounded-2xl p-6 space-y-5">
                 <div>
-                  <h1 className="font-display text-2xl font-bold text-[#202B46]">
+                  <h1 className="font-display text-2xl font-bold text-white">
                     Create or Join a Match
                   </h1>
-                  <p className="text-sm text-[#788095] mt-1">
-                    Pick your player identity and token piece, then open a table or enter a
-                    room code.
+                  <p className="text-sm text-[#9D94B3] mt-1">
+                    Choose your identity and token, then launch a room or enter an invite code.
                   </p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                    <label className="block text-xs font-medium text-[#9D94B3] mb-1.5">
                       Player Name
                     </label>
                     <input
@@ -615,12 +592,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                       maxLength={24}
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
-                      className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#DCD4C0] text-[#202B46]"
+                      className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                       placeholder="Your name"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                    <label className="block text-xs font-medium text-[#9D94B3] mb-1.5">
                       Avatar
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -629,10 +606,8 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                           key={a}
                           type="button"
                           onClick={() => setAvatar(a)}
-                          className={`h-9 w-9 rounded-xl text-lg transition ${
-                            avatar === a
-                              ? 'bg-[#39BFA5]/20 ring-2 ring-[#39BFA5]'
-                              : 'bg-[#F8F5EC] hover:bg-[#EDE8DA]'
+                          className={`h-9 w-9 rounded-lg text-lg transition ${
+                            avatar === a ? 'bg-[#714BE4] ring-2 ring-[#8E6FF7]' : 'bg-[#14101D]'
                           }`}
                         >
                           {a}
@@ -643,8 +618,8 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#273047] mb-1.5">
-                    Tabletop Token & Color
+                  <label className="block text-xs font-medium text-[#9D94B3] mb-1.5">
+                    Player Token & Color
                   </label>
                   <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
                     {PLAYER_TOKENS.map((t) => (
@@ -652,19 +627,19 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                         key={t.id}
                         type="button"
                         onClick={() => setSelectedTokenId(t.id)}
-                        className={`rounded-2xl p-2 flex flex-col items-center gap-1 border transition ${
+                        className={`rounded-xl p-2 flex flex-col items-center gap-1 border transition ${
                           selectedTokenId === t.id
-                            ? 'border-[#202B46] bg-[#F8F5EC] ring-2 ring-[#39BFA5]'
-                            : 'border-[#E6DFCE] bg-[#FFFFFF] hover:border-[#39BFA5]/60'
+                            ? 'border-white bg-[#2A223F]'
+                            : 'border-[#352B50] bg-[#14101D] hover:border-[#714BE4]'
                         }`}
                       >
                         <span
-                          className="h-7 w-7 rounded-full flex items-center justify-center text-sm shadow-sm"
+                          className="h-6 w-6 rounded-full flex items-center justify-center text-sm"
                           style={{ backgroundColor: t.color }}
                         >
                           {t.icon}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#788095]">{t.name}</span>
+                        <span className="text-[10px] text-[#9D94B3]">{t.name}</span>
                       </button>
                     ))}
                   </div>
@@ -674,7 +649,7 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                   <button
                     disabled={busy}
                     onClick={handleCreateRoom}
-                    className="btn flex-1 rounded-2xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-2"
+                    className="btn flex-1 rounded-xl bg-[#714BE4] hover:bg-[#8561F2] border-none text-white font-bold gap-2"
                   >
                     <Plus className="w-5 h-5" />
                     {busy ? 'Creating...' : 'Create Room'}
@@ -687,12 +662,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                       value={joinCodeInput}
                       onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
                       placeholder="Room code"
-                      className="input input-bordered flex-1 rounded-2xl bg-[#F8F5EC] border-[#DCD4C0] text-[#202B46] font-bold uppercase tracking-widest"
+                      className="input input-bordered flex-1 rounded-xl bg-[#14101D] border-[#352B50] text-white uppercase tracking-widest"
                     />
                     <button
                       disabled={busy || !joinCodeInput.trim()}
                       onClick={() => handleJoinRoom(joinCodeInput)}
-                      className="btn rounded-2xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
+                      className="btn rounded-xl bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-bold"
                     >
                       Join
                     </button>
@@ -700,13 +675,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                 </div>
               </div>
 
-              {/* Public Rooms List */}
-              <div className="mv-panel rounded-3xl p-6 space-y-4">
+              <div className="mv-panel rounded-2xl p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-[#202B46]">Public Tables</h2>
+                  <h2 className="font-display text-lg font-bold text-white">Public Rooms</h2>
                   <button
                     onClick={refreshPublicRooms}
-                    className="btn btn-xs btn-ghost rounded-lg text-[#788095] hover:text-[#202B46] gap-1"
+                    className="btn btn-xs btn-ghost text-[#9D94B3] hover:text-white gap-1"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Refresh
@@ -714,31 +688,29 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                 </div>
 
                 {publicRooms.length === 0 ? (
-                  <div className="rounded-2xl border-2 border-dashed border-[#DCD4C0] p-6 text-center text-sm text-[#788095]">
-                    No public tables open right now. Create one or toggle "Private room" off!
+                  <div className="rounded-xl border border-dashed border-[#352B50] p-6 text-center text-sm text-[#9D94B3]">
+                    No public rooms open right now. Create one or toggle "Private room" off!
                   </div>
                 ) : (
                   <div className="space-y-2.5">
                     {publicRooms.map((r) => (
                       <div
                         key={r.id}
-                        className="flex items-center justify-between rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] px-4 py-3"
+                        className="flex items-center justify-between rounded-xl bg-[#14101D] border border-[#352B50] px-4 py-3"
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-[#202B46]">{r.code}</span>
-                            <span className="text-xs font-semibold text-[#788095]">
-                              • {r.settings.mapId}
-                            </span>
+                            <span className="font-bold text-white">{r.code}</span>
+                            <span className="text-xs text-[#9D94B3]">• {r.settings.mapId}</span>
                           </div>
-                          <div className="text-xs text-[#788095]">
+                          <div className="text-xs text-[#9D94B3]">
                             {r.players.length}/{r.settings.maxPlayers} players • Starting $
                             {r.settings.startingCash}
                           </div>
                         </div>
                         <button
                           onClick={() => handleJoinRoom(r.code)}
-                          className="btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
+                          className="btn btn-sm rounded-xl bg-[#714BE4] hover:bg-[#8561F2] border-none text-white"
                         >
                           Join
                         </button>

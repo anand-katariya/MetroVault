@@ -31,19 +31,19 @@ export function PlayerInspectModal({
   const netWorth = calculatePlayerNetWorth(gameState, map, playerId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#202B46]/45 p-4 backdrop-blur-[2px]">
-      <div className="mv-panel w-full max-w-md rounded-3xl p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+      <div className="mv-panel w-full max-w-md rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white text-xl shadow-token"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white text-xl"
               style={{ backgroundColor: player.tokenColor }}
             >
               {player.avatar}
             </span>
             <div>
-              <h3 className="font-display text-lg font-bold text-[#202B46]">{player.name}</h3>
-              <div className="text-xs font-semibold text-[#788095]">
+              <h3 className="font-display text-lg font-bold text-white">{player.name}</h3>
+              <div className="text-xs text-[#9D94B3]">
                 {player.isBankrupt
                   ? 'Bankrupt'
                   : player.inPrison
@@ -55,33 +55,33 @@ export function PlayerInspectModal({
           <button
             onClick={onClose}
             aria-label="Close player modal"
-            className="rounded-xl p-1.5 text-[#788095] hover:bg-[#F8F5EC] hover:text-[#202B46]"
+            className="rounded-lg p-1.5 text-[#9D94B3] hover:bg-[#2A223F] hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-[#E9F9F5] p-2.5 border border-[#39BFA5]/35">
-            <div className="text-[10px] font-bold text-[#788095]">Cash</div>
-            <div className="text-sm font-extrabold text-[#1B7D6A]">${player.cash}</div>
+          <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+            <div className="text-[10px] text-[#9D94B3]">Cash</div>
+            <div className="text-sm font-bold text-[#39C982]">${player.cash}</div>
           </div>
-          <div className="rounded-2xl bg-[#F8F5EC] p-2.5 border border-[#E6DFCE]">
-            <div className="text-[10px] font-bold text-[#788095]">Net Worth</div>
-            <div className="text-sm font-extrabold text-[#202B46]">${netWorth}</div>
+          <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+            <div className="text-[10px] text-[#9D94B3]">Net Worth</div>
+            <div className="text-sm font-bold text-white">${netWorth}</div>
           </div>
-          <div className="rounded-2xl bg-[#F3EFFE] p-2.5 border border-[#A994F5]/35">
-            <div className="text-[10px] font-bold text-[#788095]">Release Passes</div>
-            <div className="text-sm font-extrabold text-[#202B46]">{player.releaseCards}</div>
+          <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+            <div className="text-[10px] text-[#9D94B3]">Release Passes</div>
+            <div className="text-sm font-bold text-[#8E6FF7]">{player.releaseCards}</div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#202B46]">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#8E6FF7]">
             Owned Properties ({ownedProps.length})
           </div>
           {ownedProps.length === 0 ? (
-            <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-4 text-center text-xs text-[#788095]">
+            <div className="rounded-xl bg-[#14101D] p-4 text-center text-xs text-[#9D94B3]">
               No properties owned yet.
             </div>
           ) : (
@@ -97,7 +97,7 @@ export function PlayerInspectModal({
                       onClose();
                       onSelectSpace(prop.spaceIndex);
                     }}
-                    className="w-full flex items-center justify-between rounded-2xl bg-[#F8F5EC] hover:bg-[#EDE8DA] border border-[#E6DFCE] px-3.5 py-2 text-xs"
+                    className="w-full flex items-center justify-between rounded-xl bg-[#14101D] hover:bg-[#2A223F] border border-[#352B50] px-3 py-2 text-xs"
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -106,14 +106,14 @@ export function PlayerInspectModal({
                           backgroundColor: COLOR_GROUP_HEX[space.property.colorGroup],
                         }}
                       />
-                      <span className="font-bold text-[#202B46]">{space.name}</span>
+                      <span className="font-semibold text-white">{space.name}</span>
                       {prop.isMortgaged && (
-                        <span className="rounded bg-[#FFC857]/45 px-1.5 text-[10px] font-bold text-[#202B46]">
+                        <span className="rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">
                           Mortgaged
                         </span>
                       )}
                     </div>
-                    <div className="font-semibold text-[#788095]">
+                    <div className="text-[#9D94B3]">
                       {prop.houses === 5
                         ? '🏨 Hotel'
                         : prop.houses > 0

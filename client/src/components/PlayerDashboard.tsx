@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Crown, Eye, Handshake, Lock, WifiOff } from 'lucide-react';
+import { Crown, Lock, WifiOff } from 'lucide-react';
 import {
   BoardMapConfig,
   calculatePlayerNetWorth,
@@ -19,117 +19,78 @@ export function PlayerDashboard({
   map,
   myPlayerId,
   onInspectPlayer,
-  onTradeWithPlayer,
 }: PlayerDashboardProps) {
   const prefersReduced = useReducedMotion();
   const currentTurnId = gameState.playerOrder[gameState.currentTurnIndex];
 
   return (
-    <div className="mv-panel rounded-3xl p-4 space-y-2.5">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="font-display text-sm font-bold text-[#202B46] uppercase tracking-wider">
-          Players ({gameState.playerOrder.length})
-        </h2>
-        <span className="text-[11px] font-semibold text-[#788095]">Tap to inspect</span>
-      </div>
+    <div className="mv-panel rounded-xl p-2 space-y-1">
+      {gameState.playerOrder.map((pid) => {
+        const p = gameState.players[pid];
+        if (!p) return null;
+        const isTurn = pid === currentTurnId && gameState.phase !== 'GAME_OVER';
+        const isMe = pid === myPlayerId;
+        const propCount = Object.values(gameState.properties).filter(
+          (prop) => prop.ownerId === pid
+        ).length;
+        const netWorth = calculatePlayerNetWorth(gameState, map, pid);
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-        {gameState.playerOrder.map((pid) => {
-          const p = gameState.players[pid];
-          if (!p) return null;
-          const isTurn = pid === currentTurnId && gameState.phase !== 'GAME_OVER';
-          const isMe = pid === myPlayerId;
-          const propCount = Object.values(gameState.properties).filter(
-            (prop) => prop.ownerId === pid
-          ).length;
-          const netWorth = calculatePlayerNetWorth(gameState, map, pid);
-
-          return (
-            <div
-              key={pid}
-              onClick={() => onInspectPlayer(pid)}
-              className={`group cursor-pointer rounded-2xl border p-2.5 transition-all ${
-                p.isBankrupt
-                  ? 'border-[#FF806B]/30 bg-[#FFF5F3] opacity-60'
-                  : isTurn
-                  ? 'border-[#39BFA5] bg-[#E9F9F5] shadow-sm'
-                  : 'border-[#E6DFCE] bg-[#F8F5EC] hover:border-[#202B46]/35'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white text-base shadow-token"
-                    style={{ backgroundColor: p.tokenColor }}
-                  >
-                    {p.avatar}
-                    {isTurn && (
-                      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#39BFA5] border-2 border-white" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1 text-sm font-bold text-[#202B46] truncate">
-                      <span className="truncate">{p.name}</span>
-                      {isMe && (
-                        <span className="rounded-md bg-[#202B46] px-1.5 py-0.2 text-[9px] font-extrabold text-white">
-                          YOU
-                        </span>
-                      )}
-                      {p.isHost && <Crown className="w-3.5 h-3.5 text-[#FFC857] shrink-0" />}
-                      {!p.isConnected && !p.isBot && (
-                        <span title="Disconnected">
-                          <WifiOff className="w-3 h-3 text-[#FF806B] shrink-0" />
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] font-semibold text-[#788095]">
-                      <span>{propCount} props</span>
-                      <span>•</span>
-                      <span>NW ${netWorth}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <motion.div
-                    key={p.cash}
-                    initial={prefersReduced ? false : { scale: 1.12 }}
-                    animate={{ scale: 1 }}
-                    transition={{ duration: 0.2 }}
-                    className={`text-sm font-extrabold ${
-                      p.isBankrupt ? 'text-[#FF806B]' : 'text-[#1B7D6A]'
-                    }`}
-                  >
-                    {p.isBankrupt ? 'BANKRUPT' : `$${p.cash}`}
-                  </motion.div>
-                  <div className="flex items-center justify-end gap-1 mt-0.5">
-                    {p.inPrison && !p.isBankrupt && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FFC857]/40 px-1.5 py-0.5 text-[9px] font-extrabold text-[#202B46]">
-                        <Lock className="w-2.5 h-2.5" />
-                        Prison
-                      </span>
-                    )}
-                    {!p.isBankrupt && !isMe && gameState.phase !== 'GAME_OVER' && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onTradeWithPlayer(pid);
-                        }}
-                        title="Propose trade"
-                        className="rounded-lg bg-[#FFFFFF] border border-[#E0D9C8] hover:border-[#39BFA5] p-1 text-[#788095] hover:text-[#202B46]"
-                      >
-                        <Handshake className="w-3 h-3" />
-                      </button>
-                    )}
-                    <Eye className="w-3 h-3 text-[#788095] opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </div>
+        return (
+          <div
+            key={pid}
+            onClick={() => onInspectPlayer(pid)}
+            title={`Net worth: $${netWorth} • ${propCount} properties`}
+            className={`group cursor-pointer rounded-lg border px-2.5 py-2 transition-all flex items-center justify-between gap-2 ${
+              p.isBankrupt
+                ? 'border-[#DE7448]/25 bg-[#181326]/45 opacity-55'
+                : isTurn
+                ? 'border-[#8E6FF7] bg-[#2D2347] shadow-glow'
+                : 'border-transparent bg-[#1A1528]/70 hover:border-[#352B50] hover:bg-[#261F38]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/80 text-sm shadow"
+                style={{ backgroundColor: p.tokenColor }}
+              >
+                {p.avatar}
+                {isTurn && (
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#39C982] border border-[#14101D]" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white truncate">
+                  <span className="truncate">{p.name}</span>
+                  {p.isHost && <Crown className="w-3 h-3 text-[#FFC857] shrink-0" />}
+                  {isMe && (
+                    <span className="rounded bg-[#714BE4]/45 px-1 text-[9px] text-[#E8E1FF]">
+                      YOU
+                    </span>
+                  )}
+                  {p.inPrison && !p.isBankrupt && (
+                    <Lock className="w-3 h-3 text-amber-400 shrink-0" />
+                  )}
+                  {!p.isConnected && !p.isBot && (
+                    <WifiOff className="w-3 h-3 text-[#DE7448] shrink-0" />
+                  )}
                 </div>
               </div>
             </div>
-          );
-        })}
-      </div>
+
+            <motion.div
+              key={p.cash}
+              initial={prefersReduced ? false : { scale: 1.12 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.2 }}
+              className={`text-xs font-extrabold shrink-0 ${
+                p.isBankrupt ? 'text-[#DE7448]' : 'text-white'
+              }`}
+            >
+              {p.isBankrupt ? 'OUT' : `$${p.cash}`}
+            </motion.div>
+          </div>
+        );
+      })}
     </div>
   );
 }

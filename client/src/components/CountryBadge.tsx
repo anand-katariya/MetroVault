@@ -9,7 +9,7 @@ const COUNTRY_COLORS: Record<string, [string, string, string]> = {
   FR: ['#0055A4', '#FFFFFF', '#EF4135'],
   CN: ['#DE2910', '#FFDE00', '#DE2910'],
   PT: ['#006600', '#FF0000', '#FFCC00'],
-  DE: ['#000000', '#DD0000', '#FFCE00'],
+  DE: ['#111111', '#DD0000', '#FFCE00'],
   NL: ['#AE1C28', '#FFFFFF', '#21468B'],
   AT: ['#ED2939', '#FFFFFF', '#ED2939'],
   SE: ['#006AA7', '#FECC00', '#006AA7'],
@@ -25,15 +25,26 @@ const COUNTRY_COLORS: Record<string, [string, string, string]> = {
   SG: ['#EF3340', '#FFFFFF', '#EF3340'],
 };
 
-export function CountryBadge({ code, size = 'sm' }: { code?: string; size?: 'sm' | 'md' }) {
+export function CountryBadge({
+  code,
+  size = 'sm',
+}: {
+  code?: string;
+  size?: 'xs' | 'sm' | 'md';
+}) {
   if (!code) return null;
-  const palette = COUNTRY_COLORS[code] ?? ['#6542C7', '#8B70E8', '#39C982'];
-  const dim = size === 'md' ? 'w-5 h-3.5' : 'w-3.5 h-2.5';
+  const palette = COUNTRY_COLORS[code] ?? ['#714BE4', '#8E6FF7', '#39C982'];
+  const dim =
+    size === 'md'
+      ? 'w-6 h-6'
+      : size === 'xs'
+      ? 'w-3.5 h-3.5 sm:w-5 sm:h-5'
+      : 'w-4 h-4 sm:w-5 sm:h-5';
 
   return (
     <span
       title={code}
-      className={`inline-flex ${dim} overflow-hidden rounded-[2px] border border-white/25 shrink-0`}
+      className={`inline-flex ${dim} overflow-hidden rounded-full border-2 border-[#14101D] ring-1 ring-white/30 shrink-0 shadow`}
     >
       <span className="flex-1" style={{ backgroundColor: palette[0] }} />
       <span className="flex-1" style={{ backgroundColor: palette[1] }} />

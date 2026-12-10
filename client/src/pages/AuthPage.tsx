@@ -48,20 +48,19 @@ export function AuthPage({ mode }: AuthPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F5EC] flex flex-col">
+    <div className="min-h-screen bg-[#14101D] flex flex-col">
       <Navbar />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-4 py-10">
         <div className="grid w-full gap-6 md:grid-cols-12 items-stretch">
-          {/* Left Form Card */}
-          <div className="mv-panel md:col-span-7 rounded-3xl p-6 sm:p-8 space-y-5">
+          <div className="mv-panel md:col-span-7 rounded-2xl p-6 sm:p-8 space-y-5">
             <div className="flex items-center gap-3">
               <MetroVaultLogo size={42} />
               <div>
-                <h1 className="font-display text-2xl font-bold text-[#202B46]">
+                <h1 className="font-display text-2xl font-bold text-white">
                   {mode === 'login' ? 'Sign In to MetroVault' : 'Create Your Account'}
                 </h1>
-                <p className="text-xs text-[#788095]">
+                <p className="text-xs text-[#9D94B3]">
                   {mode === 'login'
                     ? 'Access your saved account across devices and rooms.'
                     : 'Join private rooms, host custom rules, and save your profile.'}
@@ -70,7 +69,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             </div>
 
             {error && (
-              <div className="rounded-2xl border border-[#FF806B]/50 bg-[#FF806B]/12 px-4 py-3 text-xs font-semibold text-[#C9432F]">
+              <div className="rounded-xl border border-[#DE7448]/50 bg-[#DE7448]/15 px-4 py-3 text-xs font-semibold text-[#FF9B7D]">
                 {error}
               </div>
             )}
@@ -79,7 +78,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               {mode === 'register' && (
                 <>
                   <div>
-                    <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#9D94B3] mb-1.5">
                       Player Name
                     </label>
                     <input
@@ -90,12 +89,12 @@ export function AuthPage({ mode }: AuthPageProps) {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="e.g. MidtownBaron"
-                      className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46]"
+                      className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#9D94B3] mb-1.5">
                       Select Avatar
                     </label>
                     <div className="grid grid-cols-6 gap-2">
@@ -106,8 +105,8 @@ export function AuthPage({ mode }: AuthPageProps) {
                           onClick={() => setAvatar(a)}
                           className={`flex h-10 items-center justify-center rounded-xl text-xl transition ${
                             avatar === a
-                              ? 'bg-[#39BFA5]/20 ring-2 ring-[#39BFA5]'
-                              : 'bg-[#F8F5EC] hover:bg-[#EDE8DA]'
+                              ? 'bg-[#714BE4] ring-2 ring-[#8E6FF7]'
+                              : 'bg-[#14101D] hover:bg-[#2A223F]'
                           }`}
                         >
                           {a}
@@ -119,7 +118,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9D94B3] mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -128,12 +127,12 @@ export function AuthPage({ mode }: AuthPageProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46]"
+                  className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9D94B3] mb-1.5">
                   Password
                 </label>
                 <input
@@ -143,14 +142,14 @@ export function AuthPage({ mode }: AuthPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="input input-bordered w-full rounded-xl bg-[#F8F5EC] border-[#E0D9C8] text-[#202B46]"
+                  className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="btn w-full rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-2"
+                className="btn w-full rounded-xl bg-[#714BE4] hover:bg-[#8561F2] border-none text-white font-bold gap-2"
               >
                 {loading
                   ? 'Please wait...'
@@ -161,14 +160,14 @@ export function AuthPage({ mode }: AuthPageProps) {
               </button>
             </form>
 
-            <div className="text-center text-xs text-[#788095] pt-1">
+            <div className="text-center text-xs text-[#9D94B3] pt-1">
               {mode === 'login' ? (
                 <>
                   New to MetroVault?{' '}
                   <Link
                     to="/register"
                     onClick={clearError}
-                    className="font-bold text-[#39BFA5] hover:underline"
+                    className="font-bold text-[#8E6FF7] hover:underline"
                   >
                     Create an account
                   </Link>
@@ -179,7 +178,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   <Link
                     to="/login"
                     onClick={clearError}
-                    className="font-bold text-[#39BFA5] hover:underline"
+                    className="font-bold text-[#8E6FF7] hover:underline"
                   >
                     Sign in here
                   </Link>
@@ -188,23 +187,21 @@ export function AuthPage({ mode }: AuthPageProps) {
             </div>
           </div>
 
-          {/* Right Instant Guest Entry Card */}
-          <div className="mv-card md:col-span-5 rounded-3xl p-6 flex flex-col justify-between bg-gradient-to-br from-[#FFFFFF] to-[#F3EFE4]">
+          <div className="mv-card md:col-span-5 rounded-2xl p-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFC857]/30 px-3 py-1 text-xs font-bold text-[#202B46]">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#714BE4]/25 border border-[#8E6FF7]/30 px-3 py-1 text-xs font-bold text-[#8E6FF7]">
                 <Sparkles className="w-3.5 h-3.5" />
-                Instant Table Entry
+                Instant Guest Entry
               </div>
-              <h2 className="font-display text-xl font-bold text-[#202B46]">
+              <h2 className="font-display text-xl font-bold text-white">
                 Jump in as a Guest
               </h2>
-              <p className="text-sm text-[#788095]">
-                Want to play a quick round with friends? Enter a display name and start
-                immediately—no email required.
+              <p className="text-sm text-[#9D94B3]">
+                Play immediately with friends—enter a display name and pick an avatar.
               </p>
 
               <div>
-                <label className="block text-xs font-bold text-[#273047] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9D94B3] mb-1.5">
                   Guest Name
                 </label>
                 <input
@@ -212,7 +209,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                   maxLength={24}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="input input-bordered w-full rounded-xl bg-[#FFFFFF] border-[#E0D9C8] text-[#202B46]"
+                  className="input input-bordered w-full bg-[#14101D] border-[#352B50] text-white"
                 />
               </div>
 
@@ -224,8 +221,8 @@ export function AuthPage({ mode }: AuthPageProps) {
                     onClick={() => setAvatar(a)}
                     className={`h-9 w-9 rounded-xl text-lg ${
                       avatar === a
-                        ? 'bg-[#39BFA5]/20 ring-2 ring-[#39BFA5]'
-                        : 'bg-[#FFFFFF] border border-[#E6DFCE]'
+                        ? 'bg-[#714BE4] ring-2 ring-[#8E6FF7]'
+                        : 'bg-[#14101D] border border-[#352B50]'
                     }`}
                   >
                     {a}
@@ -238,7 +235,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               type="button"
               disabled={loading}
               onClick={handleGuest}
-              className="btn w-full mt-6 rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
+              className="btn w-full mt-6 rounded-xl bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-extrabold"
             >
               Play as Guest
             </button>

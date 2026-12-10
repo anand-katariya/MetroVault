@@ -52,9 +52,7 @@ function DieFace({ value, transform }: { value: number; transform: string }) {
         <span
           key={i}
           style={{ left: `${left}%`, top: `${top}%` }}
-          className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full ${
-            value === 1 ? 'h-2.5 w-2.5 bg-[#FF806B]' : 'h-2 w-2 bg-[#202B46]'
-          }`}
+          className="absolute -translate-x-1/2 -translate-y-1/2 h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#1C1829]"
         />
       ))}
     </div>
@@ -74,7 +72,7 @@ function SingleDie3D({
   rolling,
   rollTrigger,
   seedOffset,
-  size = 48,
+  size = 54,
 }: SingleDie3DProps) {
   const prefersReduced = useReducedMotion();
   const half = size / 2;
@@ -98,7 +96,7 @@ function SingleDie3D({
       <motion.div
         animate={
           rolling && !prefersReduced
-            ? { y: [0, -14, -4, -10, 0], scale: [1, 1.12, 1.04, 1.08, 1] }
+            ? { y: [0, -16, -4, -10, 0], scale: [1, 1.14, 1.04, 1.08, 1] }
             : { y: 0, scale: 1 }
         }
         transition={{ duration: prefersReduced ? 0 : 0.72, ease: 'easeOut' }}
@@ -119,12 +117,11 @@ function SingleDie3D({
           <DieFace value={5} transform={`rotateX(-90deg) translateZ(${half}px)`} />
         </div>
       </motion.div>
-      {/* Realistic tabletop shadow */}
       <motion.div
-        animate={rolling && !prefersReduced ? { scale: 0.72, opacity: 0.2 } : { scale: 1, opacity: 0.32 }}
+        animate={rolling && !prefersReduced ? { scale: 0.7, opacity: 0.25 } : { scale: 1, opacity: 0.45 }}
         transition={{ duration: 0.5 }}
-        className="mt-2 h-2 rounded-full bg-[#202B46] blur-[3px]"
-        style={{ width: size * 0.85 }}
+        className="mt-2 h-2 rounded-full bg-black blur-[4px]"
+        style={{ width: size * 0.9 }}
       />
     </div>
   );
@@ -143,10 +140,10 @@ export function DicePair3D({
   die2,
   isRolling,
   rollTrigger,
-  size = 48,
+  size = 54,
 }: DicePair3DProps) {
   return (
-    <div className="inline-flex items-center gap-4">
+    <div className="inline-flex items-center gap-4 sm:gap-5">
       <SingleDie3D
         value={die1}
         rolling={isRolling}

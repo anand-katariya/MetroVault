@@ -61,32 +61,32 @@ export function PropertyDetailModal({
       ? ownsFullColorGroup(gameState, map, owner.id, prop.colorGroup)
       : false;
 
-  const accentHex = prop ? COLOR_GROUP_HEX[prop.colorGroup] : '#39BFA5';
+  const accentHex = prop ? COLOR_GROUP_HEX[prop.colorGroup] : '#714BE4';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#202B46]/45 p-3 sm:p-4 backdrop-blur-[2px]">
-      <div className="mv-panel w-full max-w-md rounded-3xl overflow-hidden">
-        <div className="h-3.5 w-full" style={{ backgroundColor: accentHex }} />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-sm">
+      <div className="mv-panel w-full max-w-md rounded-2xl overflow-hidden">
+        <div className="h-3 w-full" style={{ backgroundColor: accentHex }} />
 
-        <div className="p-5 sm:p-6 space-y-4">
+        <div className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 {prop?.countryCode ? (
                   <CountryBadge code={prop.countryCode} size="md" />
                 ) : (
-                  <SpecialSpaceBadge type={space.type} />
+                  <SpecialSpaceBadge type={space.type} name={space.name} />
                 )}
-                <h3 className="font-display text-xl font-bold text-[#202B46]">{space.name}</h3>
+                <h3 className="font-display text-xl font-bold text-white">{space.name}</h3>
               </div>
-              <p className="text-xs font-semibold text-[#788095] mt-0.5">
+              <p className="text-xs text-[#9D94B3] mt-0.5">
                 {prop?.countryName || space.subtitle || space.type.replace(/_/g, ' ')}
               </p>
             </div>
             <button
               onClick={onClose}
               aria-label="Close property card"
-              className="rounded-xl p-1.5 text-[#788095] hover:bg-[#F8F5EC] hover:text-[#202B46]"
+              className="rounded-lg p-1.5 text-[#9D94B3] hover:bg-[#2A223F] hover:text-white"
             >
               <X className="w-5 h-5" />
             </button>
@@ -97,30 +97,30 @@ export function PropertyDetailModal({
           {prop ? (
             <>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-2xl bg-[#F8F5EC] p-2.5 border border-[#E6DFCE]">
-                  <div className="text-[10px] font-bold text-[#788095]">Price</div>
-                  <div className="text-sm font-extrabold text-[#202B46]">${prop.price}</div>
+                <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+                  <div className="text-[10px] text-[#9D94B3]">Price</div>
+                  <div className="text-sm font-bold text-white">${prop.price}</div>
                 </div>
-                <div className="rounded-2xl bg-[#F8F5EC] p-2.5 border border-[#E6DFCE]">
-                  <div className="text-[10px] font-bold text-[#788095]">Mortgage</div>
-                  <div className="text-sm font-extrabold text-[#202B46]">${prop.mortgageValue}</div>
+                <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+                  <div className="text-[10px] text-[#9D94B3]">Mortgage</div>
+                  <div className="text-sm font-bold text-amber-300">${prop.mortgageValue}</div>
                 </div>
-                <div className="rounded-2xl bg-[#F8F5EC] p-2.5 border border-[#E6DFCE]">
-                  <div className="text-[10px] font-bold text-[#788095]">Owner</div>
-                  <div className="text-xs font-extrabold text-[#1B7D6A] truncate">
-                    {owner ? owner.name : 'Available'}
+                <div className="rounded-xl bg-[#14101D] p-2.5 border border-[#352B50]">
+                  <div className="text-[10px] text-[#9D94B3]">Owner</div>
+                  <div className="text-xs font-bold text-[#39C982] truncate">
+                    {owner ? owner.name : 'Unowned'}
                   </div>
                 </div>
               </div>
 
               {space.type === 'PROPERTY' && (
-                <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 space-y-1.5 text-xs">
+                <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-3 space-y-1.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#788095] font-semibold">
+                    <span className="text-[#9D94B3]">
                       Base Rent{' '}
                       {hasFullSet && settings.doubleRentFullSet ? '(x2 Full Set!)' : ''}
                     </span>
-                    <span className="font-extrabold text-[#202B46]">
+                    <span className="font-bold text-white">
                       $
                       {hasFullSet && settings.doubleRentFullSet
                         ? prop.baseRent * 2
@@ -128,62 +128,62 @@ export function PropertyDetailModal({
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">1 House</span>
-                    <span className="font-bold text-[#202B46]">${prop.rentWith1House}</span>
+                    <span className="text-[#9D94B3]">1 House</span>
+                    <span className="text-white">${prop.rentWith1House}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">2 Houses</span>
-                    <span className="font-bold text-[#202B46]">${prop.rentWith2Houses}</span>
+                    <span className="text-[#9D94B3]">2 Houses</span>
+                    <span className="text-white">${prop.rentWith2Houses}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">3 Houses</span>
-                    <span className="font-bold text-[#202B46]">${prop.rentWith3Houses}</span>
+                    <span className="text-[#9D94B3]">3 Houses</span>
+                    <span className="text-white">${prop.rentWith3Houses}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">4 Houses</span>
-                    <span className="font-bold text-[#202B46]">${prop.rentWith4Houses}</span>
+                    <span className="text-[#9D94B3]">4 Houses</span>
+                    <span className="text-white">${prop.rentWith4Houses}</span>
                   </div>
-                  <div className="flex justify-between border-t border-[#E0D9C8] pt-1.5">
-                    <span className="text-[#1B7D6A] font-extrabold">Hotel</span>
-                    <span className="font-extrabold text-[#1B7D6A]">${prop.rentWithHotel}</span>
+                  <div className="flex justify-between border-t border-[#33294D] pt-1.5">
+                    <span className="text-[#39C982] font-semibold">Hotel</span>
+                    <span className="font-bold text-[#39C982]">${prop.rentWithHotel}</span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-[#788095] pt-1">
+                  <div className="flex justify-between text-[11px] text-[#9D94B3] pt-1">
                     <span>House / Hotel Cost</span>
-                    <span className="font-bold">${prop.houseCost}</span>
+                    <span>${prop.houseCost}</span>
                   </div>
                 </div>
               )}
 
               {space.type === 'AIRPORT' && (
-                <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 text-xs space-y-1">
+                <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-3 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">1 Airport</span>
-                    <span className="font-bold text-[#202B46]">$25</span>
+                    <span className="text-[#9D94B3]">1 Airport</span>
+                    <span className="text-white">$25</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">2 Airports</span>
-                    <span className="font-bold text-[#202B46]">$50</span>
+                    <span className="text-[#9D94B3]">2 Airports</span>
+                    <span className="text-white">$50</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">3 Airports</span>
-                    <span className="font-bold text-[#202B46]">$100</span>
+                    <span className="text-[#9D94B3]">3 Airports</span>
+                    <span className="text-white">$100</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">4 Airports</span>
-                    <span className="font-extrabold text-[#1B7D6A]">$200</span>
+                    <span className="text-[#9D94B3]">4 Airports</span>
+                    <span className="text-[#39C982] font-bold">$200</span>
                   </div>
                 </div>
               )}
 
               {space.type === 'UTILITY' && (
-                <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-3.5 text-xs space-y-1">
+                <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-3 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">1 Utility Owned</span>
-                    <span className="font-bold text-[#202B46]">4x Dice Roll</span>
+                    <span className="text-[#9D94B3]">1 Utility Owned</span>
+                    <span className="text-white">4x Dice Roll</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#788095]">2 Utilities Owned</span>
-                    <span className="font-extrabold text-[#1B7D6A]">10x Dice Roll</span>
+                    <span className="text-[#9D94B3]">2 Utilities Owned</span>
+                    <span className="text-[#39C982] font-bold">10x Dice Roll</span>
                   </div>
                 </div>
               )}
@@ -195,7 +195,7 @@ export function PropertyDetailModal({
                       <button
                         disabled={!buildCheck.ok}
                         onClick={() => onBuild(spaceIndex)}
-                        className="btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold gap-1"
+                        className="btn btn-sm rounded-xl bg-[#39C982] hover:bg-[#2eb372] border-none text-[#091B12] font-bold gap-1"
                       >
                         <Building2 className="w-3.5 h-3.5" />
                         {owned?.houses === 4 ? 'Build Hotel' : 'Build House'}
@@ -203,7 +203,7 @@ export function PropertyDetailModal({
                       <button
                         disabled={!sellCheck.ok}
                         onClick={() => onSellBuilding(spaceIndex)}
-                        className="btn btn-sm rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-1"
+                        className="btn btn-sm rounded-xl bg-[#2A223F] hover:bg-[#714BE4] border border-[#352B50] text-white gap-1"
                       >
                         <Hammer className="w-3.5 h-3.5" />
                         Sell Building
@@ -212,7 +212,7 @@ export function PropertyDetailModal({
                   )}
 
                   {!buildCheck.ok && 'reason' in buildCheck && buildCheck.reason && (
-                    <div className="text-[11px] font-medium text-[#788095] text-center">
+                    <div className="text-[11px] text-[#9D94B3] text-center">
                       {buildCheck.reason}
                     </div>
                   )}
@@ -222,7 +222,7 @@ export function PropertyDetailModal({
                       {owned?.isMortgaged ? (
                         <button
                           onClick={() => onUnmortgage(spaceIndex)}
-                          className="btn btn-sm w-full rounded-xl bg-[#FFC857] hover:bg-[#f2b940] border-none text-[#202B46] font-extrabold gap-1"
+                          className="btn btn-sm w-full rounded-xl bg-amber-500 hover:bg-amber-400 border-none text-black font-bold gap-1"
                         >
                           <Landmark className="w-3.5 h-3.5" />
                           Unmortgage (${Math.ceil(prop.mortgageValue * 1.1)})
@@ -230,7 +230,7 @@ export function PropertyDetailModal({
                       ) : (
                         <button
                           onClick={() => onMortgage(spaceIndex)}
-                          className="btn btn-sm w-full rounded-xl bg-[#FFF7E2] hover:bg-[#FFC857]/40 border border-[#FFC857] text-[#202B46] font-bold gap-1"
+                          className="btn btn-sm w-full rounded-xl bg-[#181326] hover:bg-amber-500/20 border border-amber-400/40 text-amber-300 gap-1"
                         >
                           <Landmark className="w-3.5 h-3.5" />
                           Mortgage for +${prop.mortgageValue}
@@ -242,7 +242,7 @@ export function PropertyDetailModal({
               )}
             </>
           ) : (
-            <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] p-4 text-sm text-[#273047]">
+            <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-4 text-sm text-[#9D94B3]">
               {space.type === 'START' && 'Pass or land on Start to collect $200.'}
               {space.type === 'PRISON' &&
                 'Just visiting unless sent here! Roll doubles, pay $50 bail, or use a release pass.'}

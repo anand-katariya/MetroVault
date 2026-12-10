@@ -24,17 +24,17 @@ interface ToggleRowProps {
 function ToggleRow({ label, description, checked, disabled, onToggle }: ToggleRowProps) {
   return (
     <label
-      className={`flex items-center justify-between gap-3 rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] px-3.5 py-2.5 transition-colors ${
-        disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:border-[#39BFA5]'
+      className={`flex items-center justify-between gap-3 rounded-xl bg-[#14101D]/80 border border-[#352B50] px-3.5 py-2.5 ${
+        disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer hover:border-[#714BE4]'
       }`}
     >
       <div>
-        <div className="text-sm font-bold text-[#202B46]">{label}</div>
-        <div className="text-xs text-[#788095]">{description}</div>
+        <div className="text-sm font-medium text-white">{label}</div>
+        <div className="text-xs text-[#9D94B3]">{description}</div>
       </div>
       <input
         type="checkbox"
-        className="toggle toggle-secondary toggle-sm"
+        className="toggle toggle-primary toggle-sm"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onToggle(e.target.checked)}
@@ -45,38 +45,35 @@ function ToggleRow({ label, description, checked, disabled, onToggle }: ToggleRo
 
 export function GameSettingsPanel({ settings, isHost, onChange }: GameSettingsPanelProps) {
   return (
-    <div className="mv-panel rounded-3xl p-5 sm:p-6 space-y-6">
+    <div className="mv-panel rounded-2xl p-5 space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#A994F5]/20 text-[#202B46]">
-            <Settings2 className="w-4 h-4" />
-          </div>
-          <h2 className="font-display text-lg font-bold text-[#202B46]">Room Settings</h2>
+          <Settings2 className="w-5 h-5 text-[#8E6FF7]" />
+          <h2 className="font-display text-lg font-bold text-white">Room Settings</h2>
         </div>
         {!isHost && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F5EC] border border-[#E6DFCE] px-2.5 py-1 text-xs font-semibold text-[#788095]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#2A223F] px-2.5 py-1 text-xs text-[#9D94B3]">
             <Lock className="w-3 h-3" />
             Host Only
           </span>
         )}
       </div>
 
-      {/* GAME SETTINGS */}
       <div className="space-y-2.5">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-[#202B46]">
+        <div className="text-xs font-bold uppercase tracking-wider text-[#8E6FF7]">
           Game Settings
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-[#14101D]/80 border border-[#352B50] px-3.5 py-2.5">
           <div>
-            <div className="text-sm font-bold text-[#202B46]">Maximum players</div>
-            <div className="text-xs text-[#788095]">2 to 8 seats in this room</div>
+            <div className="text-sm font-medium text-white">Maximum players</div>
+            <div className="text-xs text-[#9D94B3]">2 to 8 seats in this room</div>
           </div>
           <select
             disabled={!isHost}
             value={settings.maxPlayers}
             onChange={(e) => onChange({ maxPlayers: Number(e.target.value) })}
-            className="select select-sm rounded-xl bg-[#FFFFFF] border-[#DCD4C0] text-[#202B46] font-semibold"
+            className="select select-sm bg-[#211B31] border-[#352B50] text-white"
           >
             {MAX_PLAYERS_OPTIONS.map((n) => (
               <option key={n} value={n}>
@@ -110,17 +107,17 @@ export function GameSettingsPanel({ settings, isHost, onChange }: GameSettingsPa
           onToggle={(v) => onChange({ onlyLoggedIn: v })}
         />
 
-        <div className="rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] px-3.5 py-3 space-y-2">
+        <div className="rounded-xl bg-[#14101D]/80 border border-[#352B50] px-3.5 py-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-sm font-bold text-[#202B46]">Board map</div>
-              <div className="text-xs text-[#788095]">Select the city & property circuit</div>
+              <div className="text-sm font-medium text-white">Board map</div>
+              <div className="text-xs text-[#9D94B3]">Select the city & property circuit</div>
             </div>
             <Link
               to="/maps"
-              className="btn btn-xs rounded-lg bg-[#FFFFFF] hover:bg-[#EDE8DA] border border-[#DCD4C0] text-[#202B46] gap-1"
+              className="btn btn-xs bg-[#2A223F] hover:bg-[#714BE4] border-[#352B50] text-white gap-1"
             >
-              <Globe className="w-3 h-3 text-[#39BFA5]" />
+              <Globe className="w-3 h-3" />
               Browse Maps
             </Link>
           </div>
@@ -128,7 +125,7 @@ export function GameSettingsPanel({ settings, isHost, onChange }: GameSettingsPa
             disabled={!isHost}
             value={settings.mapId}
             onChange={(e) => onChange({ mapId: e.target.value })}
-            className="select select-sm w-full rounded-xl bg-[#FFFFFF] border-[#DCD4C0] text-[#202B46] font-semibold"
+            className="select select-sm w-full bg-[#211B31] border-[#352B50] text-white"
           >
             {BOARD_MAPS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -139,9 +136,8 @@ export function GameSettingsPanel({ settings, isHost, onChange }: GameSettingsPa
         </div>
       </div>
 
-      {/* GAMEPLAY RULES */}
       <div className="space-y-2.5">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-[#39BFA5]">
+        <div className="text-xs font-bold uppercase tracking-wider text-[#39C982]">
           Gameplay Rules
         </div>
 
@@ -193,16 +189,16 @@ export function GameSettingsPanel({ settings, isHost, onChange }: GameSettingsPa
           onToggle={(v) => onChange({ evenBuild: v })}
         />
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8F5EC] border border-[#E6DFCE] px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-[#14101D]/80 border border-[#352B50] px-3.5 py-2.5">
           <div>
-            <div className="text-sm font-bold text-[#202B46]">Starting cash</div>
-            <div className="text-xs text-[#788095]">Initial balance for each player</div>
+            <div className="text-sm font-medium text-white">Starting cash</div>
+            <div className="text-xs text-[#9D94B3]">Initial balance for each player</div>
           </div>
           <select
             disabled={!isHost}
             value={settings.startingCash}
             onChange={(e) => onChange({ startingCash: Number(e.target.value) })}
-            className="select select-sm rounded-xl bg-[#FFFFFF] border-[#DCD4C0] text-[#202B46] font-semibold"
+            className="select select-sm bg-[#211B31] border-[#352B50] text-white"
           >
             {STARTING_CASH_OPTIONS.map((amt) => (
               <option key={amt} value={amt}>

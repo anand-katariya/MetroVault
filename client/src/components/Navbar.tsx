@@ -20,22 +20,22 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
   const navLinkClass = (path: string) =>
     `px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${
       location.pathname === path
-        ? 'bg-[#202B46] text-white shadow-sm'
-        : 'text-[#788095] hover:text-[#202B46] hover:bg-[#EDE8DA]/70'
+        ? 'bg-[#714BE4] text-white shadow-sm'
+        : 'text-[#9D94B3] hover:text-white hover:bg-[#2A223F]'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E6DFCE] bg-[#FFFFFF]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#33294D] bg-[#14101D]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <MetroVaultLogo size={40} />
+          <Link to="/" className="flex items-center gap-2.5">
+            <MetroVaultLogo size={38} />
             <div>
-              <span className="font-display text-xl font-bold tracking-tight text-[#202B46]">
-                Metro<span className="text-[#39BFA5]">Vault</span>
+              <span className="font-display text-lg font-bold tracking-tight text-white">
+                METRO<span className="text-[#8E6FF7]">VAULT</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-[#788095]">
-                Tabletop Property Trading
+              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-widest text-[#9D94B3]">
+                Global Property Game
               </span>
             </div>
           </Link>
@@ -61,8 +61,8 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
 
         <div className="flex items-center gap-2.5">
           {typeof onlinePlayers === 'number' && (
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#39BFA5]/12 border border-[#39BFA5]/30 px-3 py-1 text-xs font-bold text-[#202B46]">
-              <span className="h-2 w-2 rounded-full bg-[#39BFA5] animate-pulse" />
+            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#211B31] border border-[#39C982]/30 px-3 py-1 text-xs font-semibold text-[#39C982]">
+              <span className="h-2 w-2 rounded-full bg-[#39C982] animate-pulse" />
               <span>{onlinePlayers} online</span>
             </div>
           )}
@@ -75,7 +75,7 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
             }}
             title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
             aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-            className="btn btn-sm btn-ghost rounded-xl text-[#788095] hover:text-[#202B46] hover:bg-[#F8F5EC]"
+            className="btn btn-sm btn-ghost rounded-xl text-[#9D94B3] hover:text-white hover:bg-[#2A223F]"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
@@ -84,14 +84,14 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
             <div className="flex items-center gap-2">
               <Link
                 to="/profile"
-                className="flex items-center gap-2 rounded-xl bg-[#F8F5EC] border border-[#E6DFCE] hover:border-[#39BFA5] px-3 py-1.5 text-sm transition-colors"
+                className="flex items-center gap-2 rounded-xl bg-[#211B31] border border-[#352B50] hover:border-[#714BE4] px-3 py-1.5 text-sm transition-colors"
               >
                 <span className="text-base">{user.avatar}</span>
-                <span className="font-bold text-[#202B46] max-w-[110px] truncate">
+                <span className="font-semibold text-white max-w-[110px] truncate">
                   {user.displayName}
                 </span>
                 {user.isGuest && (
-                  <span className="rounded-md bg-[#FFC857]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#202B46]">
+                  <span className="rounded bg-[#2A223F] px-1.5 py-0.5 text-[10px] font-semibold text-[#9D94B3]">
                     Guest
                   </span>
                 )}
@@ -99,16 +99,16 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
               {user.isGuest && onOpenAuth && (
                 <button
                   onClick={onOpenAuth}
-                  className="hidden sm:inline-flex btn btn-sm rounded-xl bg-[#39BFA5] hover:bg-[#2fa890] border-none text-white font-bold"
+                  className="hidden sm:inline-flex btn btn-sm rounded-xl bg-[#714BE4] hover:bg-[#8561F2] border-none text-white font-bold"
                 >
-                  Save Account
+                  Account
                 </button>
               )}
               <button
                 onClick={logout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="btn btn-ghost btn-sm rounded-xl text-[#788095] hover:text-[#FF806B] hover:bg-[#FF806B]/10"
+                className="btn btn-ghost btn-sm rounded-xl text-[#9D94B3] hover:text-[#DE7448]"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -117,23 +117,23 @@ export function Navbar({ onlinePlayers, onOpenAuth }: NavbarProps) {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="hidden sm:inline-flex btn btn-sm btn-ghost rounded-xl text-[#202B46] hover:bg-[#F8F5EC] font-semibold"
+                className="hidden sm:inline-flex btn btn-sm btn-ghost rounded-xl text-[#DDD7EA] hover:text-white font-semibold"
               >
                 Log In
               </Link>
               <button
                 onClick={onOpenAuth}
-                className="btn btn-sm rounded-xl bg-[#202B46] hover:bg-[#2f3e63] border-none text-white font-bold gap-1.5"
+                className="btn btn-sm rounded-xl bg-[#714BE4] hover:bg-[#8561F2] border-none text-white font-bold gap-1.5"
               >
                 <LogIn className="w-4 h-4" />
-                <span>Play / Sign In</span>
+                <span>Sign In</span>
               </button>
             </div>
           )}
 
           <Link
             to="/lobby"
-            className="md:hidden btn btn-sm btn-ghost rounded-xl text-[#202B46]"
+            className="md:hidden btn btn-sm btn-ghost rounded-xl text-white"
             title="Play Lobby"
           >
             <UserIcon className="w-4 h-4" />
