@@ -5,6 +5,7 @@ import {
   calculatePlayerNetWorth,
   GameState,
 } from '@metrovault/shared';
+import { PlayerToken } from './PlayerToken';
 
 interface PlayerDashboardProps {
   gameState: GameState;
@@ -49,14 +50,13 @@ export function PlayerDashboard({
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/80 text-sm shadow"
-                style={{ backgroundColor: p.tokenColor }}
-              >
-                {p.avatar}
-                {isTurn && (
-                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#39C982] border border-[#14101D]" />
-                )}
+              <div className="relative shrink-0">
+                <PlayerToken
+                  color={p.tokenColor}
+                  avatar={p.avatar}
+                  size="sm"
+                  isActiveTurn={isTurn}
+                />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white truncate">

@@ -56,6 +56,57 @@ export const COLOR_GROUP_HEX: Record<ColorGroup, string> = {
   UTILITY: '#14B8A6',
 };
 
+export const INDIA_COLOR_GROUP_HEX: Record<ColorGroup, string> = {
+  BROWN: '#4ADE80', // Affordable destinations — Light green
+  LIGHT_BLUE: '#38BDF8', // Growing cities — Sky blue
+  PINK: '#EC4899', // Cultural destinations — Pink
+  ORANGE: '#F97316', // Eastern India — Orange
+  RED: '#14B8A6', // Southern India — Teal
+  YELLOW: '#EF4444', // Major commercial — Red
+  GREEN: '#FFC857', // Iconic landmarks — Golden saffron
+  DARK_BLUE: '#7C3AED', // Premium destinations — Deep purple
+  AIRPORT: '#FF9933', // Indian Railways — Saffron
+  UTILITY: '#06B6D4', // National Utilities — Cyan
+};
+
+export function getMapColorGroupHex(mapId: string, colorGroup: ColorGroup): string {
+  if (mapId === 'india') {
+    return INDIA_COLOR_GROUP_HEX[colorGroup];
+  }
+  return COLOR_GROUP_HEX[colorGroup];
+}
+
+export function getMapColorGroupLabel(mapId: string, colorGroup: ColorGroup): string {
+  if (mapId === 'india') {
+    const labels: Record<ColorGroup, string> = {
+      BROWN: 'Affordable',
+      LIGHT_BLUE: 'Growing Cities',
+      PINK: 'Cultural',
+      ORANGE: 'Eastern India',
+      RED: 'Southern India',
+      YELLOW: 'Commercial',
+      GREEN: 'Landmarks',
+      DARK_BLUE: 'Premium',
+      AIRPORT: 'Indian Railways',
+      UTILITY: 'Utility',
+    };
+    return labels[colorGroup];
+  }
+  const defaults: Record<ColorGroup, string> = {
+    BROWN: 'Brown',
+    LIGHT_BLUE: 'Sky Blue',
+    PINK: 'Pink',
+    ORANGE: 'Orange',
+    RED: 'Red',
+    YELLOW: 'Yellow',
+    GREEN: 'Green',
+    DARK_BLUE: 'Royal Blue',
+    AIRPORT: 'Airport',
+    UTILITY: 'Utility',
+  };
+  return defaults[colorGroup];
+}
+
 export const PLAYER_AVATARS = [
   '🦊',
   '🦁',
@@ -72,12 +123,12 @@ export const PLAYER_AVATARS = [
 ] as const;
 
 export const PLAYER_TOKENS: PlayerTokenOption[] = [
-  { id: 'crown', name: 'Crown', color: '#8B70E8', icon: '👑' },
-  { id: 'rocket', name: 'Rocket', color: '#39C982', icon: '🚀' },
-  { id: 'gem', name: 'Diamond', color: '#38BDF8', icon: '💎' },
-  { id: 'bolt', name: 'Lightning', color: '#F59E0B', icon: '⚡' },
-  { id: 'flame', name: 'Flame', color: '#ED5B70', icon: '🔥' },
-  { id: 'star', name: 'Nova', color: '#EC4899', icon: '🌟' },
-  { id: 'compass', name: 'Compass', color: '#14B8A6', icon: '🧭' },
-  { id: 'trophy', name: 'Trophy', color: '#A3E635', icon: '🏆' },
+  { id: 'teal', name: 'Teal', color: '#14B8A6', icon: '♟️' },
+  { id: 'coral', name: 'Coral Red', color: '#EF4444', icon: '♟️' },
+  { id: 'gold', name: 'Golden', color: '#F59E0B', icon: '♟️' },
+  { id: 'royal', name: 'Royal Blue', color: '#3B82F6', icon: '♟️' },
+  { id: 'purple', name: 'Purple', color: '#8B5CF6', icon: '♟️' },
+  { id: 'green', name: 'Emerald', color: '#22C55E', icon: '♟️' },
+  { id: 'orange', name: 'Tangerine', color: '#F97316', icon: '♟️' },
+  { id: 'pink', name: 'Magenta', color: '#EC4899', icon: '♟️' },
 ];

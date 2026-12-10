@@ -1,6 +1,7 @@
 import { RotateCcw, Trophy, ArrowLeft } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { GameState } from '@metrovault/shared';
+import { PlayerToken } from './PlayerToken';
 
 interface VictoryModalProps {
   gameState: GameState;
@@ -66,12 +67,12 @@ export function VictoryModal({
                 <span className="font-display text-sm font-extrabold text-[#8E6FF7] w-5">
                   #{r.rank}
                 </span>
-                <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-sm"
-                  style={{ backgroundColor: r.tokenColor }}
-                >
-                  {r.avatar}
-                </span>
+                <PlayerToken
+                  color={r.tokenColor}
+                  avatar={r.avatar}
+                  size="sm"
+                  isActiveTurn={r.rank === 1}
+                />
                 <div>
                   <div className="text-sm font-bold text-white">{r.name}</div>
                   <div className="text-[11px] text-[#9D94B3]">

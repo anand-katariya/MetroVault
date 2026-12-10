@@ -4,16 +4,22 @@ import type {
   OwnedPropertyState,
   PlayerState,
 } from '@metrovault/shared';
-import { COLOR_GROUP_HEX } from '@metrovault/shared';
+import { getMapColorGroupHex } from '@metrovault/shared';
 import { CountryBadge } from './CountryBadge';
 import { SpecialSpaceBadge } from './Artwork';
+import { IndianRailwayIcon } from './IndiaArtwork';
+import { PlayerToken } from './PlayerToken';
 
 interface BoardSpaceTileProps {
+  mapId?: string;
   space: BoardSpaceConfig;
   owned?: OwnedPropertyState;
   owner?: PlayerState;
   playersHere: PlayerState[];
+  currentTurnPlayerId?: string | null;
   movingPlayerId: string | null;
+  landingPlayerId?: string | null;
+  hopTick?: number;
   isCurrentTarget?: boolean;
   isHighlighted?: boolean;
   edge: 'bottom' | 'left' | 'top' | 'right' | 'corner';
@@ -21,18 +27,28 @@ interface BoardSpaceTileProps {
   onSelect: (spaceIndex: number) => void;
 }
 
-const MULTI_TOKEN_OFFSETS: Array<[number, number]> = [
-  [-8, -5],
-  [8, -5],
-  [-8, 6],
-  [8, 6],
-  [0, -9],
-  [0, 9],
-  [-11, 0],
-  [11, 0],
-];
+function getTokenOffsets(count: number): Array<[number, number]> {
+  if (count <= 1) return [[0, 0]];
+  if (count === 2) return [[-10, 0], [10, 0]];
+  if (count === 3) return [[-10, -5], [10, -5], [0, 7]];
+  if (count === 4) return [[-10, -6], [10, -6], [-10, 7], [10, 7]];
+  return [
+    [-12, -7],
+    [0, -7],
+    [12, -7],
+    [-12, 6],
+    [0, 6],
+    [12, 6],
+    [-6, -12],
+    [6, 12],
+  ];
+}
 
-function getTileBackground(space: BoardSpaceConfig, owner?: PlayerState): React.CSSProperties {
+function getTileBackground(
+  mapId: string,
+  space: BoardSpaceConfig,
+  owner?: PlayerState
+): React.CSSProperties {
   if (owner) {
     return {
       background: `linear-gradient(160deg, ${owner.tokenColor}55 0%, #241D37 78%)`,
@@ -54,7 +70,7 @@ function getTileBackground(space: BoardSpaceConfig, owner?: PlayerState): React.
     };
   }
   if (space.property) {
-    const hex = COLOR_GROUP_HEX[space.property.colorGroup];
+    const hex = getMapColorGroupHex(mapId, space.property.colorGroup);
     return {
       background: `linear-gradient(180deg, ${hex}26 0%, #251E38 65%, #1E182E 100%)`,
     };
@@ -65,11 +81,15 @@ function getTileBackground(space: BoardSpaceConfig, owner?: PlayerState): React.
 }
 
 export function BoardSpaceTile({
+  mapId = 'classic-world',
   space,
   owned,
   owner,
   playersHere,
+  currentTurnPlayerId = null,
   movingPlayerId,
+  landingPlayerId = null,
+  hopTick = 0,
   isCurrentTarget,
   isHighlighted,
   edge,
@@ -79,7 +99,9 @@ export function BoardSpaceTile({
   const prefersReduced = useReducedMotion();
   const isCorner = edge === 'corner';
   const isHorizontalEdge = edge === 'left' || edge === 'right';
-  const colorHex = space.property ? COLOR_GROUP_HEX[space.property.colorGroup] : null;
+  const colorHex = space.property
+    ? getMapColorGroupHex(mapId, space.property.colorGroup)
+    : null;
 
   const priceTag = space.property ? (
     <span className="rounded bg-[#14101D]/65 px-1 py-[1px] text-[7px] sm:text-[9px] font-bold text-[#DDD7EA] leading-none shrink-0">
@@ -93,6 +115,8 @@ export function BoardSpaceTile({
 
   const visualMarker = space.property?.countryCode ? (
     <CountryBadge code={space.property.countryCode} size="xs" />
+  ) : mapId === 'india' && space.type === 'AIRPORT' ? (
+    <IndianRailwayIcon />
   ) : (
     <SpecialSpaceBadge type={space.type} name={space.name} />
   );
@@ -122,7 +146,7 @@ export function BoardSpaceTile({
       onClick={() => onSelect(space.index)}
       style={{
         ...gridStyle,
-        ...getTileBackground(space, owner),
+        ...getTileBackground(mapId, space, owner),
         boxShadow: isHighlighted
           ? '0 0 0 2.5px #FFC857, 0 0 18px rgba(255, 200, 87, 0.55)'
           : owner
@@ -215,39 +239,43 @@ export function BoardSpaceTile({
         </>
       )}
 
-      {/* Non-overlapping Player Tokens */}
+      {/* Non-overlapping 3D Player Tokens */}
       {playersHere.length > 0 && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
           {playersHere.map((p, idx) => {
-            const [ox, oy] =
-              playersHere.length === 1
-                ? [0, 0]
-                : MULTI_TOKEN_OFFSETS[idx % MULTI_TOKEN_OFFSETS.length];
-            const isHopping = movingPlayerId === p.id;
+            const offsets = getTokenOffsets(playersHere.length);
+            const [ox, oy] = offsets[idx % offsets.length];
+            const isMoving = movingPlayerId === p.id;
+            const isLanding = landingPlayerId === p.id;
+            const isActiveTurn = currentTurnPlayerId === p.id;
+
             return (
               <motion.div
                 key={p.id}
                 layoutId={`board-token-${p.id}`}
                 initial={false}
-                animate={
-                  prefersReduced
-                    ? { x: ox, y: oy, scale: 1 }
-                    : isHopping
-                    ? { x: ox, y: [oy, oy - 10, oy], scale: [1, 1.18, 1] }
-                    : { x: ox, y: oy, scale: 1 }
-                }
+                animate={{ x: ox, y: oy }}
                 transition={
                   prefersReduced
                     ? { duration: 0 }
-                    : isHopping
-                    ? { duration: 0.14, ease: 'easeOut' }
-                    : { type: 'spring', stiffness: 420, damping: 28 }
+                    : isMoving
+                    ? { duration: 0.1, ease: 'easeOut' }
+                    : { type: 'spring', stiffness: 360, damping: 26 }
                 }
-                title={`${p.name}${p.inPrison ? ' (In Prison)' : ''}`}
-                style={{ backgroundColor: p.tokenColor }}
-                className="absolute flex h-4 w-4 sm:h-6 sm:w-6 items-center justify-center rounded-full border-2 border-white text-[9px] sm:text-xs shadow-token"
+                style={{ zIndex: isMoving || isActiveTurn ? 30 : 10 + idx }}
+                className="absolute flex items-center justify-center"
               >
-                {p.avatar}
+                <PlayerToken
+                  color={p.tokenColor}
+                  avatar={p.avatar}
+                  name={p.name}
+                  size={playersHere.length >= 3 ? 'xs' : 'sm'}
+                  isActiveTurn={isActiveTurn}
+                  isMoving={isMoving}
+                  isLanding={isLanding}
+                  hopTick={hopTick}
+                  inPrison={p.inPrison}
+                />
               </motion.div>
             );
           })}

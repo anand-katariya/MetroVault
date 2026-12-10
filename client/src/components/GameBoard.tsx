@@ -3,6 +3,8 @@ import type { BoardMapConfig, GameSettings, GameState } from '@metrovault/shared
 import type { BoardAnimationState } from '../hooks/useBoardAnimation';
 import { BoardSpaceTile } from './BoardSpaceTile';
 import { DicePair3D } from './Dice3D';
+import { IndiaBoardCenterpiece } from './IndiaArtwork';
+import { PlayerToken } from './PlayerToken';
 
 interface GameBoardProps {
   map: BoardMapConfig;
@@ -112,11 +114,15 @@ export function GameBoard({
           return (
             <BoardSpaceTile
               key={space.index}
+              mapId={map.id}
               space={space}
               owned={owned}
               owner={owner}
               playersHere={playersHere}
+              currentTurnPlayerId={currentPlayerId}
               movingPlayerId={animation.movingPlayerId}
+              landingPlayerId={animation.landingPlayerId}
+              hopTick={animation.hopTick}
               isCurrentTarget={currentVisualPos === space.index}
               isHighlighted={animation.highlightedSpaceIndex === space.index}
               edge={edge}
@@ -129,10 +135,23 @@ export function GameBoard({
         {/* Center RichUp-style Obsidian Arena */}
         <div
           style={{ gridColumn: '2 / 11', gridRow: '2 / 11' }}
-          className="mv-board-felt relative flex flex-col items-center justify-between rounded-xl border border-[#2C2443] p-3 sm:p-5 overflow-hidden text-center"
+          className={`mv-board-felt relative flex flex-col items-center justify-between rounded-xl border p-3 sm:p-5 overflow-hidden text-center ${
+            map.id === 'india' ? 'border-[#FF9933]/35' : 'border-[#2C2443]'
+          }`}
         >
+          {map.id === 'india' && (
+            <div className="pointer-events-none absolute inset-x-0 top-10 flex justify-center">
+              <IndiaBoardCenterpiece />
+            </div>
+          )}
+
           {/* Top Status Pill */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="relative flex flex-wrap items-center justify-center gap-2">
+            {map.id === 'india' && (
+              <span className="rounded-full bg-[#FF9933]/20 border border-[#FF9933]/40 px-2.5 py-1 text-[10px] sm:text-xs font-bold text-[#FFC857]">
+                🇮🇳 Incredible India
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#211B31] border border-[#352B50] px-3 py-1 text-[10px] sm:text-xs font-bold text-[#DDD7EA]">
               <span className="h-2 w-2 rounded-full bg-[#FFC857]" />
               Round {gameState.round}
@@ -148,12 +167,11 @@ export function GameBoard({
           <div className="my-auto flex flex-col items-center justify-center gap-3 sm:gap-4 py-1">
             {currentPlayer && (
               <div className="inline-flex items-center gap-2 rounded-full bg-[#211B31] border border-[#352B50] px-3 py-1 text-xs font-semibold text-white">
-                <span
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-[11px]"
-                  style={{ backgroundColor: currentPlayer.tokenColor }}
-                >
-                  {currentPlayer.avatar}
-                </span>
+                <PlayerToken
+                  color={currentPlayer.tokenColor}
+                  avatar={currentPlayer.avatar}
+                  size="xs"
+                />
                 <span>
                   {isMyTurn ? 'Your turn' : `${currentPlayer.name}'s turn`}
                 </span>

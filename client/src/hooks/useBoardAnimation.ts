@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import type { GameState } from '@metrovault/shared';
+import { GameState, getBoardMap } from '@metrovault/shared';
 import { sound } from '../services/sound';
 
 export interface BoardAnimationState {
@@ -10,6 +10,8 @@ export interface BoardAnimationState {
   isTokenMoving: boolean;
   highlightedSpaceIndex: number | null;
   movingPlayerId: string | null;
+  landingPlayerId: string | null;
+  hopTick: number;
 }
 
 function extractPositions(state: GameState | null): Record<string, number> {
@@ -24,6 +26,7 @@ function extractPositions(state: GameState | null): Record<string, number> {
 export function useBoardAnimation(gameState: GameState | null): BoardAnimationState {
   const prefersReduced = useReducedMotion();
   const prevStateRef = useRef<GameState | null>(null);
+  const lastAnimatedVersionRef = useRef<number>(-1);
   const timersRef = useRef<number[]>([]);
 
   const [displayPositions, setDisplayPositions] = useState<Record<string, number>>(() =>
@@ -33,6 +36,8 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
   const [rollTrigger, setRollTrigger] = useState(0);
   const [isTokenMoving, setIsTokenMoving] = useState(false);
   const [movingPlayerId, setMovingPlayerId] = useState<string | null>(null);
+  const [landingPlayerId, setLandingPlayerId] = useState<string | null>(null);
+  const [hopTick, setHopTick] = useState(0);
   const [highlightedSpaceIndex, setHighlightedSpaceIndex] = useState<number | null>(null);
 
   const clearTimers = () => {
@@ -48,42 +53,56 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
     if (!gameState) {
       clearTimers();
       prevStateRef.current = null;
+      lastAnimatedVersionRef.current = -1;
       setDisplayPositions({});
       setIsDiceRolling(false);
       setIsTokenMoving(false);
       setMovingPlayerId(null);
+      setLandingPlayerId(null);
       setHighlightedSpaceIndex(null);
       return;
     }
 
     const prev = prevStateRef.current;
-    prevStateRef.current = gameState;
 
-    // Initial load, rematch, or room change -> snap immediately (reconnect-safe)
+    // Initial load, reconnect, rematch, or room change -> snap immediately (never replay old animations)
     if (!prev || prev.roomId !== gameState.roomId || gameState.version <= 1) {
       clearTimers();
+      prevStateRef.current = gameState;
+      lastAnimatedVersionRef.current = gameState.version;
       setDisplayPositions(extractPositions(gameState));
       setIsDiceRolling(false);
       setIsTokenMoving(false);
       setMovingPlayerId(null);
+      setLandingPlayerId(null);
       setHighlightedSpaceIndex(null);
       return;
     }
 
-    if (gameState.version === prev.version) return;
+    // Prevent duplicate animations for the same version (e.g. StrictMode or non-mutating re-render)
+    if (
+      gameState.version <= prev.version ||
+      gameState.version === lastAnimatedVersionRef.current
+    ) {
+      prevStateRef.current = gameState;
+      return;
+    }
 
+    prevStateRef.current = gameState;
+    lastAnimatedVersionRef.current = gameState.version;
     clearTimers();
+
+    const boardSpaceCount = getBoardMap(gameState.mapId).spaceCount;
 
     const diceJustRolled = Boolean(
       gameState.lastDice &&
         ((!prev.hasRolledThisTurn && gameState.hasRolledThisTurn) ||
-          prev.logs.length < gameState.logs.length &&
+          (prev.logs.length < gameState.logs.length &&
             gameState.logs
               .slice(prev.logs.length)
-              .some((l) => l.type === 'DICE'))
+              .some((l) => l.type === 'DICE')))
     );
 
-    // Find moved player (usually active turn player)
     let movedId: string | null = null;
     for (const pid of gameState.playerOrder) {
       const pPrev = prev.players[pid];
@@ -99,6 +118,7 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
       setIsDiceRolling(false);
       setIsTokenMoving(false);
       setMovingPlayerId(null);
+      setLandingPlayerId(null);
       if (movedId) {
         const dest = gameState.players[movedId].position;
         setHighlightedSpaceIndex(dest);
@@ -115,18 +135,21 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
       setDisplayPositions(nextPositions);
       setIsDiceRolling(false);
       setIsTokenMoving(false);
+      setMovingPlayerId(null);
+      setLandingPlayerId(null);
       return;
     }
 
-    // Hold at previous positions while dice tumble
+    // Hold tokens at previous positions while dice tumble
     setDisplayPositions(prevPositions);
+    setLandingPlayerId(null);
 
     let startMoveDelay = 0;
     if (diceJustRolled) {
       setIsDiceRolling(true);
       setRollTrigger((r) => r + 1);
       sound.diceRoll();
-      startMoveDelay = 760;
+      startMoveDelay = 780;
       const diceDoneTimer = window.setTimeout(() => {
         setIsDiceRolling(false);
         sound.diceLand();
@@ -150,14 +173,14 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
       if (sentDirectlyToPrison) {
         steps.push(toPos);
       } else if (isBackwardCard) {
-        const dist = (fromPos - toPos + 40) % 40;
+        const dist = (fromPos - toPos + boardSpaceCount) % boardSpaceCount;
         for (let s = 1; s <= dist; s++) {
-          steps.push((fromPos - s + 40) % 40);
+          steps.push((fromPos - s + boardSpaceCount) % boardSpaceCount);
         }
       } else {
-        const dist = (toPos - fromPos + 40) % 40;
+        const dist = (toPos - fromPos + boardSpaceCount) % boardSpaceCount;
         for (let s = 1; s <= dist; s++) {
-          steps.push((fromPos + s) % 40);
+          steps.push((fromPos + s) % boardSpaceCount);
         }
       }
 
@@ -165,25 +188,29 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
         setIsTokenMoving(true);
         setMovingPlayerId(movedId);
 
-        const stepIntervalMs = 105;
+        const stepIntervalMs = 115;
         steps.forEach((tileIdx, i) => {
           const t = window.setTimeout(() => {
             setDisplayPositions((cur) => ({ ...cur, [movedId!]: tileIdx }));
+            setHopTick((k) => k + 1);
             sound.tokenStep();
           }, startMoveDelay + i * stepIntervalMs);
           timersRef.current.push(t);
         });
 
-        const endDelay = startMoveDelay + steps.length * stepIntervalMs + 60;
-        const finishTimer = window.setTimeout(() => {
+        const arrivalDelay = startMoveDelay + steps.length * stepIntervalMs + 40;
+        const arriveTimer = window.setTimeout(() => {
           setDisplayPositions(nextPositions);
           setIsTokenMoving(false);
           setMovingPlayerId(null);
+          setLandingPlayerId(movedId);
           setHighlightedSpaceIndex(toPos);
-          const clearHl = window.setTimeout(() => setHighlightedSpaceIndex(null), 1300);
-          timersRef.current.push(clearHl);
-        }, endDelay);
-        timersRef.current.push(finishTimer);
+
+          const clearLanding = window.setTimeout(() => setLandingPlayerId(null), 360);
+          const clearHl = window.setTimeout(() => setHighlightedSpaceIndex(null), 1400);
+          timersRef.current.push(clearLanding, clearHl);
+        }, arrivalDelay);
+        timersRef.current.push(arriveTimer);
       }
     }
   }, [gameState, prefersReduced]);
@@ -195,5 +222,7 @@ export function useBoardAnimation(gameState: GameState | null): BoardAnimationSt
     isTokenMoving,
     highlightedSpaceIndex,
     movingPlayerId,
+    landingPlayerId,
+    hopTick,
   };
 }

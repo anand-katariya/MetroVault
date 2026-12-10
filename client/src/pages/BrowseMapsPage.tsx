@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, Globe, X } from 'lucide-react';
-import { BOARD_MAPS, BoardMapConfig, COLOR_GROUP_HEX } from '@metrovault/shared';
+import { BOARD_MAPS, BoardMapConfig, getMapColorGroupHex } from '@metrovault/shared';
 import { api } from '../services/api';
 import { useRoomStore } from '../stores/roomStore';
 import { Navbar } from '../components/Navbar';
 import { BoardSpaceTile } from '../components/BoardSpaceTile';
+import { IndiaBoardCenterpiece, IndiaLandmarkArt } from '../components/IndiaArtwork';
 import { sound } from '../services/sound';
 
 interface BrowseMapsPageProps {
@@ -97,8 +98,16 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                     >
                       {m.difficulty}
                     </span>
-                    <span className="text-xs text-[#9D94B3]">{m.spaceCount} Spaces</span>
+                    <span className="text-xs text-[#9D94B3]">
+                      {m.spaceCount} Spaces • 2–8 Players
+                    </span>
                   </div>
+
+                  {m.id === 'india' && (
+                    <div className="mt-3">
+                      <IndiaLandmarkArt cityName="Agra" accentColor="#FF9933" />
+                    </div>
+                  )}
 
                   <h2 className="mt-3 font-display text-xl font-bold text-white">{m.name}</h2>
                   <p className="mt-1.5 text-sm text-[#9D94B3] leading-relaxed">
@@ -115,7 +124,7 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                           className="h-2 w-2 rounded-full"
                           style={{
                             backgroundColor: c.property
-                              ? COLOR_GROUP_HEX[c.property.colorGroup]
+                              ? getMapColorGroupHex(m.id, c.property.colorGroup)
                               : '#8E6FF7',
                           }}
                         />
@@ -214,6 +223,7 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                 return (
                   <BoardSpaceTile
                     key={space.index}
+                    mapId={previewMap.id}
                     space={space}
                     playersHere={[]}
                     movingPlayerId={null}
@@ -235,9 +245,13 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                 <div className="font-display text-2xl sm:text-3xl font-extrabold text-white">
                   {previewMap.name}
                 </div>
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-[#714BE4]/60 bg-[#211B31] shadow-glow">
-                  <Globe className="w-10 h-10 text-[#8E6FF7]" />
-                </div>
+                {previewMap.id === 'india' ? (
+                  <IndiaBoardCenterpiece />
+                ) : (
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-[#714BE4]/60 bg-[#211B31] shadow-glow">
+                    <Globe className="w-10 h-10 text-[#8E6FF7]" />
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => handleSelectMap(previewMap.id)}
@@ -267,6 +281,7 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                 return (
                   <BoardSpaceTile
                     key={space.index}
+                    mapId={previewMap.id}
                     space={space}
                     playersHere={[]}
                     movingPlayerId={null}
@@ -287,9 +302,13 @@ export function BrowseMapsPage({ onOpenAuth }: BrowseMapsPageProps) {
                 <div className="font-display text-2xl sm:text-3xl font-extrabold text-white">
                   {previewMap.name}
                 </div>
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-[#714BE4]/60 bg-[#211B31] shadow-glow">
-                  <Globe className="w-10 h-10 text-[#8E6FF7]" />
-                </div>
+                {previewMap.id === 'india' ? (
+                  <IndiaBoardCenterpiece />
+                ) : (
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-[#714BE4]/60 bg-[#211B31] shadow-glow">
+                    <Globe className="w-10 h-10 text-[#8E6FF7]" />
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => setFullPreviewOpen(false)}

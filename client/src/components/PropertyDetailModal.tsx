@@ -3,13 +3,14 @@ import {
   BoardMapConfig,
   canBuildOnSpace,
   canSellBuildingOnSpace,
-  COLOR_GROUP_HEX,
   GameSettings,
   GameState,
+  getMapColorGroupHex,
   ownsFullColorGroup,
 } from '@metrovault/shared';
 import { CountryBadge } from './CountryBadge';
 import { PropertyCityArt, SpecialSpaceBadge } from './Artwork';
+import { IndiaLandmarkArt, IndianRailwayIcon } from './IndiaArtwork';
 
 interface PropertyDetailModalProps {
   spaceIndex: number | null;
@@ -61,7 +62,9 @@ export function PropertyDetailModal({
       ? ownsFullColorGroup(gameState, map, owner.id, prop.colorGroup)
       : false;
 
-  const accentHex = prop ? COLOR_GROUP_HEX[prop.colorGroup] : '#714BE4';
+  const accentHex = prop ? getMapColorGroupHex(map.id, prop.colorGroup) : '#714BE4';
+  const isIndia = map.id === 'india';
+  const transitLabel = isIndia ? 'Station' : 'Airport';
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-sm">
@@ -74,6 +77,8 @@ export function PropertyDetailModal({
               <div className="flex items-center gap-2">
                 {prop?.countryCode ? (
                   <CountryBadge code={prop.countryCode} size="md" />
+                ) : isIndia && space.type === 'AIRPORT' ? (
+                  <IndianRailwayIcon className="w-7 h-7" />
                 ) : (
                   <SpecialSpaceBadge type={space.type} name={space.name} />
                 )}
@@ -92,7 +97,12 @@ export function PropertyDetailModal({
             </button>
           </div>
 
-          {prop && <PropertyCityArt accentColor={accentHex} />}
+          {prop &&
+            (isIndia ? (
+              <IndiaLandmarkArt cityName={space.name} accentColor={accentHex} />
+            ) : (
+              <PropertyCityArt accentColor={accentHex} />
+            ))}
 
           {prop ? (
             <>
@@ -157,19 +167,19 @@ export function PropertyDetailModal({
               {space.type === 'AIRPORT' && (
                 <div className="rounded-xl bg-[#14101D] border border-[#352B50] p-3 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-[#9D94B3]">1 Airport</span>
+                    <span className="text-[#9D94B3]">1 {transitLabel}</span>
                     <span className="text-white">$25</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#9D94B3]">2 Airports</span>
+                    <span className="text-[#9D94B3]">2 {transitLabel}s</span>
                     <span className="text-white">$50</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#9D94B3]">3 Airports</span>
+                    <span className="text-[#9D94B3]">3 {transitLabel}s</span>
                     <span className="text-white">$100</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#9D94B3]">4 Airports</span>
+                    <span className="text-[#9D94B3]">4 {transitLabel}s</span>
                     <span className="text-[#39C982] font-bold">$200</span>
                   </div>
                 </div>

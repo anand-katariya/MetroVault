@@ -298,4 +298,121 @@ describe('MetroVault Full-Stack Multiplayer E2E', () => {
     bobReconnect.disconnect();
     await new Promise((r) => setTimeout(r, 150));
   });
+
+  it('seeds Incredible India idempotently and runs a synchronized multiplayer game on mapId="india"', async () => {
+    // 1. Re-running seedDatabase is idempotent
+    const { seedDatabase } = await import('../../../prisma/seed.js');
+    const { prisma } = await import('../config/prisma.js');
+    await seedDatabase(prisma);
+    const dbMaps = await prisma.boardMap.findMany({ orderBy: { id: 'asc' } });
+    assert.equal(dbMaps.length, 4);
+    const indiaDb = dbMaps.find((m) => m.id === 'india');
+    assert.ok(indiaDb);
+    assert.equal(indiaDb.name, 'Incredible India');
+    assert.equal(indiaDb.isDefault, false);
+
+    const classicDb = dbMaps.find((m) => m.id === 'classic-world');
+    assert.equal(classicDb?.isDefault, true);
+
+    // 2. /api/maps exposes Incredible India
+    const mapsRes = await fetch(`${baseUrl}/api/maps`);
+    assert.equal(mapsRes.status, 200);
+    const mapsJson = (await mapsRes.json()) as { maps: Array<{ id: string; name: string }> };
+    assert.ok(mapsJson.maps.some((m) => m.id === 'india' && m.name === 'Incredible India'));
+
+    // 3. Create & join a room configured with mapId: 'india'
+    const p1Auth = (await (
+      await fetch(`${baseUrl}/api/auth/guest`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: 'Aarav', avatar: '🦁' }),
+      })
+    ).json()) as { token: string };
+    const p2Auth = (await (
+      await fetch(`${baseUrl}/api/auth/guest`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: 'Diya', avatar: '🦚' }),
+      })
+    ).json()) as { token: string };
+
+    const createRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${p1Auth.token}`,
+      },
+      body: JSON.stringify({
+        playerName: 'Aarav',
+        avatar: '🦁',
+        token: 'crown',
+        tokenColor: '#FF9933',
+        settings: { mapId: 'india', randomizeOrder: false, startingCash: 1500 },
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const created = (await createRes.json()) as {
+      room: { code: string; settings: { mapId: string } };
+      playerId: string;
+    };
+    assert.equal(created.room.settings.mapId, 'india');
+
+    const joinRes = await fetch(`${baseUrl}/api/rooms/${created.room.code}/join`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${p2Auth.token}`,
+      },
+      body: JSON.stringify({
+        playerName: 'Diya',
+        avatar: '🦚',
+        token: 'gem',
+        tokenColor: '#14B8A6',
+      }),
+    });
+    assert.equal(joinRes.status, 200);
+    const joined = (await joinRes.json()) as { room: { settings: { mapId: string } } };
+    assert.equal(joined.room.settings.mapId, 'india');
+
+    const s1 = ioClient(baseUrl, { auth: { token: p1Auth.token }, transports: ['websocket'] });
+    const s2 = ioClient(baseUrl, { auth: { token: p2Auth.token }, transports: ['websocket'] });
+    activeSockets.push(s1, s2);
+    await Promise.all([waitForEvent(s1, 'connect'), waitForEvent(s2, 'connect')]);
+
+    const r1 = waitForEvent(s1, 'room:updated');
+    const r2 = waitForEvent(s2, 'room:updated');
+    s1.emit('room:join_socket', { roomCode: created.room.code });
+    s2.emit('room:join_socket', { roomCode: created.room.code });
+    await Promise.all([r1, r2]);
+
+    const g1 = waitForEvent<{ gameState: any }>(s1, 'game:state');
+    const g2 = waitForEvent<{ gameState: any }>(s2, 'game:state');
+    s1.emit('room:start_game', { roomCode: created.room.code, actionId: 'in-start' });
+    const [started1, started2] = await Promise.all([g1, g2]);
+    assert.equal(started1.gameState.mapId, 'india');
+    assert.equal(started2.gameState.mapId, 'india');
+
+    // Roll dice on Incredible India
+    const roll1 = waitForEvent<{ gameState: any }>(s1, 'game:state');
+    const roll2 = waitForEvent<{ gameState: any }>(s2, 'game:state');
+    s1.emit('game:roll', { roomCode: created.room.code, actionId: 'in-roll' });
+    const [, rolled2] = await Promise.all([roll1, roll2]);
+    assert.equal(rolled2.gameState.mapId, 'india');
+    assert.ok(rolled2.gameState.players[created.playerId].position > 0);
+
+    // Reconnection preserves mapId === 'india'
+    s2.disconnect();
+    await new Promise((r) => setTimeout(r, 100));
+    const s2Re = ioClient(baseUrl, { auth: { token: p2Auth.token }, transports: ['websocket'] });
+    activeSockets.push(s2Re);
+    await waitForEvent(s2Re, 'connect');
+    const recProm = waitForEvent<{ gameState: any }>(s2Re, 'game:state');
+    s2Re.emit('room:join_socket', { roomCode: created.room.code });
+    const rec = await recProm;
+    assert.equal(rec.gameState.mapId, 'india');
+
+    s1.disconnect();
+    s2Re.disconnect();
+    await new Promise((r) => setTimeout(r, 100));
+  });
 });

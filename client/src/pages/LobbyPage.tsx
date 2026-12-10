@@ -30,6 +30,7 @@ import { useGameStore } from '../stores/gameStore';
 import { Navbar } from '../components/Navbar';
 import { GameSettingsPanel } from '../components/GameSettingsPanel';
 import { ChatPanel } from '../components/ChatPanel';
+import { PlayerToken } from '../components/PlayerToken';
 
 interface LobbyPageProps {
   onOpenAuth: () => void;
@@ -415,12 +416,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                               : 'border-[#352B50] bg-[#14101D]'
                           }`}
                         >
-                          <span
-                            className="h-6 w-6 rounded-full flex items-center justify-center text-sm"
-                            style={{ backgroundColor: t.color }}
-                          >
-                            {t.icon}
-                          </span>
+                          <PlayerToken
+                            color={t.color}
+                            avatar={avatar}
+                            size="sm"
+                            showAvatarOnPawn={false}
+                          />
                           <span className="text-[10px] text-[#9D94B3]">{t.name}</span>
                         </button>
                       ))}
@@ -468,12 +469,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                         className="flex items-center justify-between rounded-xl bg-[#14101D]/90 border border-[#352B50] p-3"
                       >
                         <div className="flex items-center gap-3">
-                          <div
-                            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-lg"
-                            style={{ backgroundColor: p.tokenColor }}
-                          >
-                            {p.avatar}
-                          </div>
+                          <PlayerToken
+                            color={p.tokenColor}
+                            avatar={p.avatar}
+                            size="md"
+                            isActiveTurn={p.isHost}
+                          />
                           <div>
                             <div className="flex items-center gap-1.5 text-sm font-bold text-white">
                               <span>{p.name}</span>
@@ -633,12 +634,12 @@ export function LobbyPage({ onOpenAuth }: LobbyPageProps) {
                             : 'border-[#352B50] bg-[#14101D] hover:border-[#714BE4]'
                         }`}
                       >
-                        <span
-                          className="h-6 w-6 rounded-full flex items-center justify-center text-sm"
-                          style={{ backgroundColor: t.color }}
-                        >
-                          {t.icon}
-                        </span>
+                        <PlayerToken
+                          color={t.color}
+                          avatar={avatar}
+                          size="sm"
+                          showAvatarOnPawn={false}
+                        />
                         <span className="text-[10px] text-[#9D94B3]">{t.name}</span>
                       </button>
                     ))}

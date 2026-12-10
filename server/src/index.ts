@@ -5,10 +5,14 @@ import { prisma } from './config/prisma.js';
 import { createServerApp } from './app.js';
 
 async function ensureDefaultSeedData(): Promise<void> {
-  const existingMaps = await prisma.boardMap.count().catch(() => 0);
-  if (existingMaps > 0) return;
+  const existingRows = await prisma.boardMap
+    .findMany({ select: { id: true } })
+    .catch(() => []);
+  const existingIds = new Set(existingRows.map((m) => m.id));
+  const missingMaps = BOARD_MAPS.filter((m) => !existingIds.has(m.id));
+  if (missingMaps.length === 0) return;
 
-  for (const map of BOARD_MAPS) {
+  for (const map of missingMaps) {
     await prisma.boardMap.upsert({
       where: { id: map.id },
       update: {},

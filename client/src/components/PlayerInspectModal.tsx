@@ -2,9 +2,10 @@ import { X } from 'lucide-react';
 import {
   BoardMapConfig,
   calculatePlayerNetWorth,
-  COLOR_GROUP_HEX,
   GameState,
+  getMapColorGroupHex,
 } from '@metrovault/shared';
+import { PlayerToken } from './PlayerToken';
 
 interface PlayerInspectModalProps {
   playerId: string | null;
@@ -35,12 +36,12 @@ export function PlayerInspectModal({
       <div className="mv-panel w-full max-w-md rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span
-              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white text-xl"
-              style={{ backgroundColor: player.tokenColor }}
-            >
-              {player.avatar}
-            </span>
+            <PlayerToken
+              color={player.tokenColor}
+              avatar={player.avatar}
+              size="md"
+              inPrison={player.inPrison}
+            />
             <div>
               <h3 className="font-display text-lg font-bold text-white">{player.name}</h3>
               <div className="text-xs text-[#9D94B3]">
@@ -103,7 +104,10 @@ export function PlayerInspectModal({
                       <span
                         className="h-3 w-3 rounded-sm shrink-0"
                         style={{
-                          backgroundColor: COLOR_GROUP_HEX[space.property.colorGroup],
+                          backgroundColor: getMapColorGroupHex(
+                            map.id,
+                            space.property.colorGroup
+                          ),
                         }}
                       />
                       <span className="font-semibold text-white">{space.name}</span>

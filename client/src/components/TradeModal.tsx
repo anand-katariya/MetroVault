@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowLeftRight, Check, RefreshCw, X } from 'lucide-react';
 import {
   BoardMapConfig,
-  COLOR_GROUP_HEX,
   GameState,
+  getMapColorGroupHex,
   TradeOfferItems,
 } from '@metrovault/shared';
 
@@ -272,7 +272,7 @@ export function TradeModal({
                             className="h-2 w-2 rounded-full shrink-0"
                             style={{
                               backgroundColor: sp?.property
-                                ? COLOR_GROUP_HEX[sp.property.colorGroup]
+                                ? getMapColorGroupHex(map.id, sp.property.colorGroup)
                                 : '#8E6FF7',
                             }}
                           />
@@ -328,7 +328,7 @@ export function TradeModal({
                             className="h-2 w-2 rounded-full shrink-0"
                             style={{
                               backgroundColor: sp?.property
-                                ? COLOR_GROUP_HEX[sp.property.colorGroup]
+                                ? getMapColorGroupHex(map.id, sp.property.colorGroup)
                                 : '#8E6FF7',
                             }}
                           />

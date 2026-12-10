@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Building2,
   Check,
   ChevronDown,
   ChevronUp,
@@ -15,7 +16,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  COLOR_GROUP_HEX,
   getBoardMap,
   RoomSummaryDTO,
   TradeOfferItems,
@@ -39,6 +39,7 @@ import { TradeModal } from '../components/TradeModal';
 import { CardPopup } from '../components/CardPopup';
 import { VictoryModal } from '../components/VictoryModal';
 import { PlayerInspectModal } from '../components/PlayerInspectModal';
+import { MyPropertiesPanel } from '../components/MyPropertiesPanel';
 
 export function GamePage() {
   const { code } = useParams<{ code: string }>();
@@ -77,6 +78,7 @@ export function GamePage() {
   const [dismissedCardTs, setDismissedCardTs] = useState<number>(0);
   const [rollPending, setRollPending] = useState(false);
   const [mobilePlayersOpen, setMobilePlayersOpen] = useState(true);
+  const [mobilePropertiesOpen, setMobilePropertiesOpen] = useState(true);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const prevVersionRef = useRef<number | null>(null);
@@ -457,51 +459,33 @@ export function GamePage() {
             </div>
           )}
 
-          {/* My Properties Panel (matches Screenshot 2: "My properties (N)") */}
-          <div className="mv-panel rounded-xl p-3 space-y-2">
-            <div className="text-xs font-bold text-white text-center">
-              My properties ({myProperties.length})
-            </div>
+          {/* Mobile Collapsible My Properties Toggle */}
+          <div className="xl:hidden">
+            <button
+              type="button"
+              onClick={() => setMobilePropertiesOpen((v) => !v)}
+              className="btn btn-sm w-full rounded-xl bg-[#211B31] border border-[#352B50] text-white justify-between"
+            >
+              <span className="inline-flex items-center gap-2 text-xs font-bold">
+                <Building2 className="w-4 h-4 text-[#8E6FF7]" />
+                My Properties ({myProperties.length})
+              </span>
+              {mobilePropertiesOpen ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+          </div>
 
-            {myProperties.length === 0 ? (
-              <div className="rounded-lg bg-[#181326] py-6 text-center text-xs text-[#9D94B3]">
-                No properties owned yet
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-60 overflow-y-auto mv-scrollbar">
-                {myProperties.map((prop) => {
-                  const sp = map.spaces[prop.spaceIndex];
-                  if (!sp?.property) return null;
-                  return (
-                    <button
-                      key={prop.spaceIndex}
-                      type="button"
-                      onClick={() => setSelectedSpaceIndex(prop.spaceIndex)}
-                      className="w-full flex items-center justify-between rounded-lg bg-[#181326] hover:bg-[#2A223F] border border-[#33294D] px-2.5 py-1.5 text-xs transition-colors"
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{
-                            backgroundColor: COLOR_GROUP_HEX[sp.property.colorGroup],
-                          }}
-                        />
-                        <span className="font-semibold text-white truncate">{sp.name}</span>
-                      </span>
-                      <span className="text-[11px] text-[#9D94B3] shrink-0">
-                        {prop.isMortgaged
-                          ? 'Mortgaged'
-                          : prop.houses === 5
-                          ? '🏨'
-                          : prop.houses > 0
-                          ? `🏠x${prop.houses}`
-                          : `$${sp.property.price}`}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+          <div className={mobilePropertiesOpen ? 'block' : 'hidden xl:block'}>
+            <MyPropertiesPanel
+              gameState={gameState}
+              map={map}
+              settings={room.settings}
+              myPlayerId={resolvedPlayerId}
+              onSelectSpace={(idx) => setSelectedSpaceIndex(idx)}
+            />
           </div>
         </div>
       </main>
